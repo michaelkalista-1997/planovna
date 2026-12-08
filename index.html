@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="cs" data-pages-snapshot="plans.json"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tematické plány · Smíchovská střední</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="school.css"></head>
+<body><div class="mast"><div class="mast-inner"><a href="#obory" class="school-home" aria-label="Smíchovská střední – výběr oboru"><img src="brand/smichovska.svg" alt="Smíchovská střední"></a><span class="product">Plánovna</span><nav aria-label="Hlavní navigace"><a href="#obory">Výběr oboru</a><a href="https://ssps.cz/">Web školy</a><span id="access"></span></nav></div></div>
+<main><header><span><a href="#obory">Obory vzdělání</a> <i>/</i> <a id="program-link"></a> <i>/</i> <strong id="crumb">Přehled plánů</strong></span><span class="local">Pouze ke čtení</span></header><nav id="nav" aria-label="Navigace v oboru"></nav><section id="view"></section></main>
+<dialog id="skill-detail" aria-labelledby="skill-title" aria-describedby="skill-description">
+  <div class="skill-detail-body">
+    <div><small id="skill-kind"></small><h2 id="skill-title" tabindex="-1"></h2><p id="skill-description"></p></div>
+    <section id="skill-usage" aria-labelledby="skill-usage-title" hidden>
+      <h3 id="skill-usage-title"></h3><div class="usage-list"></div>
+    </section>
+  </div>
+  <div class="skill-actions"><button class="assign" hidden>Přidat do kompetencí</button><button onclick="this.closest('dialog').close()">Zavřít</button></div>
+</dialog>
+<script src="fflate.js"></script><script src="template.js"></script><script src="source.js"></script><script src="skill-data.js"></script><script src="plans.js"></script><script src="course-catalog.js"></script><script src="haxagon.js"></script><script src="export.js"></script><script src="timeline.js"></script><script src="custom.js"></script><script src="competencies.js"></script><script src="access.js"></script><script src="terminal.js"></script><script src="app.js"></script></body></html>

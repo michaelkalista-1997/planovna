@@ -1,0 +1,1212 @@
+[
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030301",
+      "grade": 3,
+      "name": "Modelování a 3D tisk",
+      "approval": "Vrba",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030302",
+      "grade": 3,
+      "name": "Aplikovaná Grafika",
+      "approval": "Gabík",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030303",
+      "grade": 3,
+      "name": "Audiovizuální tvorba",
+      "approval": "Póč",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030304",
+      "grade": 3,
+      "name": "Robotika",
+      "approval": "Kořínek, Halbych",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030305",
+      "grade": 3,
+      "name": "Vývoj mobilních aplikací",
+      "approval": "Všetečka",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030306",
+      "grade": 3,
+      "name": "Vývoj her a VR",
+      "approval": "Marceluch",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030307",
+      "grade": 3,
+      "name": "Webové inženýrství",
+      "approval": "Cajthaml",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030401",
+      "grade": 4,
+      "name": "Modelování a 3D tisk",
+      "approval": "Vrba",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030402",
+      "grade": 4,
+      "name": "Aplikovaná Grafika",
+      "approval": "Gabík",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030403",
+      "grade": 4,
+      "name": "Audiovizuální tvorba",
+      "approval": "Póč",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030404",
+      "grade": 4,
+      "name": "Robotika",
+      "approval": "Kořínek, Halbych",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030405",
+      "grade": 4,
+      "name": "Vývoj mobilních aplikací",
+      "approval": "Všetečka",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030406",
+      "grade": 4,
+      "name": "Vývoj her a VR",
+      "approval": "Marceluch",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "gym",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600030407",
+      "grade": 4,
+      "name": "Webové inženýrství",
+      "approval": "Cajthaml",
+      "year": "2026/2027",
+      "code": "GYM",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 4,
+    "plan": {
+      "contentRevision": 1,
+      "id": 0,
+      "grade": 1,
+      "code": "PVA I",
+      "type": "code",
+      "name": "Programování a vývoj aplikací I.",
+      "summary": "Z jednoduchého algoritmu k první aplikaci",
+      "link": "V PVA II tým rozšíří otestované funkce o rozhraní a společný repozitář.",
+      "year": "2026/2027",
+      "approval": "",
+      "date": "",
+      "terms": [
+        "Základy myšlení a práce s problémem",
+        "Rozvoj samostatnosti a spolupráce"
+      ],
+      "rows": [
+        {
+          "title": "Algoritmus, vstup a výstup",
+          "activity": "Pseudokód výpůjčky a tabulka očekávaných výsledků.",
+          "skill": "[Řešení problémů] [Učení] [Vývoj] [Komunikace] [Digitální]",
+          "hours": 8,
+          "study": 0
+        },
+        {
+          "title": "Podmínky a cykly",
+          "activity": "Průchod seznamem výpůjček, ošetření prázdného vstupu.",
+          "skill": "[Vývoj] [Řešení problémů] [Digitální]",
+          "hours": 8,
+          "study": 0
+        },
+        {
+          "title": "Ladění a hraniční hodnoty",
+          "activity": "Krokování výpočtu termínu vrácení v debuggeru.",
+          "skill": "[Vývoj] [Řešení problémů] [Učení] [Digitální]",
+          "hours": 10,
+          "study": 0
+        },
+        {
+          "title": "Funkce a čitelnost kódu",
+          "activity": "Rozdělení výpočtu do pojmenovaných funkcí, párová revize.",
+          "skill": "[Komunikace] [Vývoj] [Spolupráce] [Digitální]",
+          "hours": 8,
+          "study": 0
+        },
+        {
+          "title": "Záznamy, seznamy a slovníky",
+          "activity": "Porovnání vyhledávání podle jména a identifikátoru.",
+          "skill": "[Vývoj] [Řešení problémů] [Digitální]",
+          "hours": 8,
+          "study": 0
+        },
+        {
+          "title": "Git a týmové změny",
+          "activity": "Implementace vrácení výpůjčky ve větvi, kontrola a sloučení změny.",
+          "skill": "[Vývoj] [Komunikace] [Spolupráce] [Digitální]",
+          "hours": 8,
+          "study": 0
+        },
+        {
+          "title": "Testování návrhu od AI",
+          "activity": "Ověření upravené funkce na běžných a krajních vstupech.",
+          "skill": "[Vývoj] [Učení] [Řešení problémů] [Digitální]",
+          "hours": 10,
+          "study": 0
+        },
+        {
+          "title": "Předvedení a přejímka aplikace",
+          "activity": "Zkouška platné a zamítnuté výpůjčky podle zadání.",
+          "skill": "[Komunikace] [Kvalita] [Spolupráce] [Řešení problémů]",
+          "hours": 8,
+          "study": 0
+        }
+      ],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 2,
+    "plan": {
+      "contentRevision": 1,
+      "id": 1,
+      "grade": 1,
+      "code": "PS",
+      "type": "net",
+      "name": "Počítačové sítě",
+      "summary": "Od přenosu paketu k návrhu malé sítě",
+      "link": "Webové aplikace využijí model DNS, přenosu a odpovědi služby.",
+      "year": "2026/2027",
+      "approval": "",
+      "date": "",
+      "terms": [
+        "Principy komunikace a sítí",
+        "Síť jako funkční systém"
+      ],
+      "rows": [
+        {
+          "title": "Paket, IP adresa a přenos dat",
+          "activity": "Sledování cesty požadavku. Samostudium: schéma klient–server.",
+          "skill": "[Správa sítí] [Řešení problémů] [Digitální] [Komunikace]",
+          "hours": 8,
+          "study": 4
+        },
+        {
+          "title": "Přepínač a směrovač",
+          "activity": "Propojení stanic v simulátoru. Samostudium: funkce síťových prvků.",
+          "skill": "[Správa sítí] [Řešení problémů] [Digitální]",
+          "hours": 8,
+          "study": 4
+        },
+        {
+          "title": "Vrstvy komunikace, adresy a porty",
+          "activity": "Rozbor požadavku HTTP. Samostudium: oprava schématu od AI podle dokumentace.",
+          "skill": "[Správa sítí] [Učení] [Řešení problémů] [Digitální]",
+          "hours": 10,
+          "study": 5
+        },
+        {
+          "title": "IP adresa, maska a výchozí brána",
+          "activity": "Diagnostika chybné konfigurace stanice. Samostudium: výpočet rozsahu podsítě.",
+          "skill": "[Řešení problémů] [Správa sítí] [Učení] [Digitální]",
+          "hours": 8,
+          "study": 4
+        },
+        {
+          "title": "Adresní plán a lokální webová služba",
+          "activity": "Ověření dostupnosti ze dvou stanic. Samostudium: adresní tabulka.",
+          "skill": "[Správa sítí] [Řešení problémů] [Digitální] [Komunikace]",
+          "hours": 8,
+          "study": 4
+        },
+        {
+          "title": "Oddělení sítě hostů a správy",
+          "activity": "Ověření pravidel v simulaci. Samostudium: tabulka povolených spojení.",
+          "skill": "[Správa sítí] [Řešení problémů] [Digitální] [Občanství]",
+          "hours": 8,
+          "study": 4
+        },
+        {
+          "title": "DNS a překlad názvů",
+          "activity": "Porovnání spojení přes jméno a IP adresu. Samostudium: rozbor záznamů DNS.",
+          "skill": "[Správa sítí] [Řešení problémů] [Digitální] [Učení]",
+          "hours": 10,
+          "study": 5
+        },
+        {
+          "title": "Návrh sítě pro učebnu",
+          "activity": "Obhajoba topologie a zkouška dostupnosti služeb. Samostudium: síťový diagram.",
+          "skill": "[Správa sítí] [Kvalita] [Komunikace] [Řešení problémů] [Podnikavost] [Digitální]",
+          "hours": 8,
+          "study": 4
+        }
+      ],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010301",
+      "grade": 3,
+      "name": "Modelování a 3D tisk",
+      "approval": "Vrba",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010302",
+      "grade": 3,
+      "name": "Aplikovaná Grafika",
+      "approval": "Gabík",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010303",
+      "grade": 3,
+      "name": "Audiovizuální tvorba",
+      "approval": "Póč",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010304",
+      "grade": 3,
+      "name": "Robotika",
+      "approval": "Kořínek, Halbych",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010305",
+      "grade": 3,
+      "name": "Vývoj mobilních aplikací",
+      "approval": "Všetečka",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010306",
+      "grade": 3,
+      "name": "Vývoj her a VR",
+      "approval": "Marceluch",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010307",
+      "grade": 3,
+      "name": "Webové inženýrství",
+      "approval": "Cajthaml",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010401",
+      "grade": 4,
+      "name": "Modelování a 3D tisk",
+      "approval": "Vrba",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010402",
+      "grade": 4,
+      "name": "Aplikovaná Grafika",
+      "approval": "Gabík",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010403",
+      "grade": 4,
+      "name": "Audiovizuální tvorba",
+      "approval": "Póč",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010404",
+      "grade": 4,
+      "name": "Robotika",
+      "approval": "Kořínek, Halbych",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010405",
+      "grade": 4,
+      "name": "Vývoj mobilních aplikací",
+      "approval": "Všetečka",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010406",
+      "grade": 4,
+      "name": "Vývoj her a VR",
+      "approval": "Marceluch",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "it",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600010407",
+      "grade": 4,
+      "name": "Webové inženýrství",
+      "approval": "Cajthaml",
+      "year": "2026/2027",
+      "code": "IT",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020301",
+      "grade": 3,
+      "name": "Modelování a 3D tisk",
+      "approval": "Vrba",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020302",
+      "grade": 3,
+      "name": "Aplikovaná Grafika",
+      "approval": "Gabík",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020303",
+      "grade": 3,
+      "name": "Audiovizuální tvorba",
+      "approval": "Póč",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020304",
+      "grade": 3,
+      "name": "Robotika",
+      "approval": "Kořínek, Halbych",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020305",
+      "grade": 3,
+      "name": "Vývoj mobilních aplikací",
+      "approval": "Všetečka",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020306",
+      "grade": 3,
+      "name": "Vývoj her a VR",
+      "approval": "Marceluch",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020307",
+      "grade": 3,
+      "name": "Webové inženýrství",
+      "approval": "Cajthaml",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020401",
+      "grade": 4,
+      "name": "Modelování a 3D tisk",
+      "approval": "Vrba",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020402",
+      "grade": 4,
+      "name": "Aplikovaná Grafika",
+      "approval": "Gabík",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020403",
+      "grade": 4,
+      "name": "Audiovizuální tvorba",
+      "approval": "Póč",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020404",
+      "grade": 4,
+      "name": "Robotika",
+      "approval": "Kořínek, Halbych",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020405",
+      "grade": 4,
+      "name": "Vývoj mobilních aplikací",
+      "approval": "Všetečka",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020406",
+      "grade": 4,
+      "name": "Vývoj her a VR",
+      "approval": "Marceluch",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  },
+  {
+    "program": "kb",
+    "revision": 1,
+    "plan": {
+      "custom": true,
+      "allowEmptyTerms": true,
+      "id": "u503b6080-d722-4e16-b9f1-202600020407",
+      "grade": 4,
+      "name": "Webové inženýrství",
+      "approval": "Cajthaml",
+      "year": "2026/2027",
+      "code": "KB",
+      "type": "work",
+      "summary": "",
+      "link": "",
+      "date": "",
+      "weekly": "",
+      "terms": [
+        "",
+        ""
+      ],
+      "rows": [],
+      "skillRevision": 1
+    }
+  }
+]
