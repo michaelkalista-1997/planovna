@@ -1,4 +1,5 @@
 const hostedOrigin="https://planovna-it-ssps-mk.czech-it-aca-5742.chatgpt.site";
+const publicSite="https://michaelkalista-1997.github.io/planovna/";
 const pagesSnapshot=document.documentElement.dataset.pagesSnapshot;
 const externalSite=Boolean(pagesSnapshot) || location.hostname.endsWith(".github.io") || (window.PLANOVNA_API_ORIGIN && window.PLANOVNA_API_ORIGIN!==location.origin);
 const serverOrigin=externalSite ? window.PLANOVNA_API_ORIGIN || hostedOrigin : location.origin;
@@ -17,12 +18,8 @@ async function requestApi(path,options={}) {
 }
 
 async function readPublishedPlans() {
-  if (!pagesSnapshot) return {records:await requestApi("plans"),copy:false};
-  try {
-    const records=await requestApi("plans",{signal:AbortSignal.timeout(4000)});
-    if (Array.isArray(records)) return {records,copy:false};
-  } catch { /* A private Site is accessible only to signed-in users. */ }
-  const response=await fetch(pagesSnapshot,{cache:"no-cache",credentials:"omit"});
+  if (!externalSite) return {records:await requestApi("plans"),copy:false};
+  const response=await fetch(pagesSnapshot || "plans.json",{cache:"no-cache",credentials:"omit"});
   if (!response.ok) throw new Error("Soubor plans.json s publikovanými plány se nepodařilo načíst.");
   const records=await response.json();
   if (!Array.isArray(records)) throw new Error("Soubor plans.json nemá formát exportu Plánovny.");
@@ -42,48 +39,68 @@ async function saveShared(program,plan) {
   sharedPlans.set(key,{program,plan:structuredClone(plan),revision:result.revision});
 }
 
+function showPasswordLogin() {
+  document.body.classList.add("directory","visitor");
+  view.replaceChildren(document.querySelector("#admin-login-template").content.cloneNode(true));
+  const form=view.querySelector("#admin-login");
+  const password=form.elements.password;
+  const submit=form.querySelector("[type=submit]");
+  const message=form.querySelector(".login-error");
+  form.querySelector(".back").href=publicSite+location.hash;
+  document.querySelectorAll('a[href="#obory"]').forEach(link=>link.href=publicSite);
+  document.title="Přihlášení správce · Plánovna";
+  form.oninput=()=>{message.textContent="";};
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    submit.disabled=true;
+    try {
+      await requestApi("admin/enter",{method:"POST",redirect:"error",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({password:password.value})});
+      form.reset();
+      location.reload();
+    } catch(error) {
+      message.textContent=error.message;
+      password.focus();
+    } finally {submit.disabled=false;}
+  };
+  password.focus();
+}
+
 async function startAccess() {
   const controls=document.querySelector("#access");
+  const adminUrl=serverOrigin+"/?sprava=1";
+  const entry=new URLSearchParams(location.search).has("sprava");
   try {
-    const [session,{records,copy}]=await Promise.all([
-      externalSite ? {signedIn:false,owner:false,active:false} : requestApi("session"),readPublishedPlans()
-    ]);
+    if(externalSite && entry) {location.replace(adminUrl+location.hash);return;}
+    if(!externalSite) {
+      administrator=(await requestApi("session")).active;
+      if(!administrator) {
+        if(entry) showPasswordLogin();
+        else location.replace(publicSite+location.hash);
+        return;
+      }
+    }
+    const {records,copy}=await readPublishedPlans();
     for (const record of records) sharedPlans.set(record.program+"/"+record.plan.id,record);
-    administrator=session.active;
-    const entry=new URLSearchParams(location.search).has("sprava");
-    if(entry && session.owner && !administrator) {
-      await requestApi("admin/enter",{method:"POST"});administrator=true;
-    }
-    if(entry && !externalSite && !session.signedIn) {
-      window.open("/signin-with-chatgpt?return_to="+encodeURIComponent("/?sprava=1"),"_top");
-      return;
-    }
     if(entry) history.replaceState(null,"",location.pathname+location.hash);
-    controls.replaceChildren();
     const link=document.createElement("a");
     if(administrator){
-      link.textContent="Ukončit správu";link.href="#";
+      link.textContent="Ukončit správu";link.href=publicSite;
       link.onclick=async event=>{
         event.preventDefault();
-        try {await requestApi("admin/leave",{method:"POST"});location.replace(location.pathname+"#obory");location.reload();}
+        try {await requestApi("admin/leave",{method:"POST"});location.replace(publicSite);}
         catch(error){window.alert(error.message);}
       };
     }else{
-      link.textContent="Přihlášení správce";link.target="_top";
-      link.href=serverOrigin+"/?sprava=1";
-      if(session.signedIn && !session.owner){
-        link.textContent="Přihlásit jiný účet";
-        link.href="/signout-with-chatgpt?return_to="+encodeURIComponent("/?sprava=1");
-      }
+      link.textContent="Přihlášení správce";link.target="_top";link.href=adminUrl;
     }
-    controls.append(link);
+    controls.replaceChildren(link);
     document.body.classList.toggle("visitor",!administrator);
     showAccessMode(copy);
     loaded=true;route();
-    if(entry && session.signedIn && !session.owner) window.alert("Tento účet má přístup pouze k prohlížení.");
   } catch(error) {
-    view.innerHTML='<section class="panel"><h1>Plány se nepodařilo načíst</h1><p>'+escapeHTML(error.message)+'</p><button onclick="location.reload()">Načíst znovu</button></section>';
-    controls.innerHTML='<a target="_top" href="'+escapeHTML(serverOrigin)+'/?sprava=1">Přihlášení správce</a>';
+    view.innerHTML='<section class="panel"><h1>Plánovnu se nepodařilo načíst</h1><p>'+escapeHTML(error.message)+'</p><button onclick="location.reload()">Načíst znovu</button></section>';
+    controls.innerHTML='<a target="_top" href="'+escapeHTML(adminUrl)+'">Přihlášení správce</a>';
   }
 }
 

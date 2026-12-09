@@ -88,6 +88,11 @@ button:disabled {opacity:.55}
 :where(button,a,input,textarea,select,summary):focus-visible {outline:2px solid var(--accent)!important;outline-offset:3px}
 .notice {background:#322b1f;color:#f5d6a4}
 dialog {color:var(--ink)}
+#admin-login {max-width:29rem;margin:clamp(1rem,6vh,5rem) auto}
+#admin-login h1 {font-size:clamp(1.65rem,5vw,2.1rem);letter-spacing:-.04em;margin:0 0 1.5rem}
+#admin-login .login-actions {display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+#admin-login .login-error {color:#ffd2aa}
+#admin-login .login-error:empty {display:none}
 dialog::backdrop {background:#030609b8}
 #skill-detail button {margin-right:8px}
 #skill-detail.with-usage[open] {display:flex;flex-direction:column;width:min(56rem,94vw);max-width:94vw;max-height:88dvh;padding:0}
