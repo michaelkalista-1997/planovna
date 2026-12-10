@@ -160,6 +160,8 @@ function editor(plan){
 function route(){
   if(!loaded) return;
   let hash=location.hash.slice(1);
+  if(firebasePlans && (hash==="navrhy"||/^navrhy-[a-f0-9-]{36}$/.test(hash))){import("./auth/drafts.js").then(m=>m.showDrafts(view));return;}
+  if(firebasePlans && hash==="mcp"){import("./auth/connections.js").then(m=>m.showConnections(view));return;}
   if(hash==="ucitele"&&firebaseAdmin){import("./auth/teachers.js").then(m=>m.showTeachers(view,Array.from(sharedPlans.values())));return;}
   if (/^(prehled|plan-[0-8]|rocnik-[1-4])$/.test(hash)) {
     hash="obor/it"+(hash==="prehled"?"":"/"+hash);

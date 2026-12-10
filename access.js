@@ -99,7 +99,7 @@ async function startAccess() {
     const {records,copy}=await readPublishedPlans();
     for (const record of records) sharedPlans.set(record.program+"/"+record.plan.id,record);
     if(entry) history.replaceState(null,"",location.pathname+location.hash);
-    if(firebasePlans){controls.textContent=firebaseAdmin?"Správce · všechny plány":"Učitel · upravovat lze přiřazené předměty";if(firebaseAdmin){const link=document.createElement("a");link.href="#ucitele";link.textContent="Přiřazení učitelů";controls.append(" · ",link);}document.body.classList.remove("visitor");showAccessMode(false);loaded=true;route();return;}
+    if(firebasePlans){controls.replaceChildren();const pending=document.createElement("a");pending.href="#navrhy";pending.textContent="Návrhy AI";const connect=document.createElement("a");connect.href="#mcp";connect.textContent="Připojení AI";controls.append(pending," · ",connect," · ");const label=document.createElement("span");label.textContent=firebaseAdmin?"Správce · všechny plány":"Učitel · upravovat lze přiřazené předměty";controls.append(label);if(firebaseAdmin){const link=document.createElement("a");link.href="#ucitele";link.textContent="Přiřazení učitelů";controls.append(" · ",link);}document.body.classList.remove("visitor");showAccessMode(false);loaded=true;route();return;}
     const link=document.createElement("a");
     if(administrator){
       link.textContent="Ukončit správu";link.href=publicSite;

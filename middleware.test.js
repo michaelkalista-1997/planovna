@@ -71,3 +71,15 @@ test("platný Firebase ID token projde", {skip: !process.env.PLANOVNA_ID_TOKEN},
   const response = await call("/plans.json", {cookie: "x=1; " + sessionCookie + "=" + process.env.PLANOVNA_ID_TOKEN});
   assert.ok(passed(response));
 });
+
+test('MCP má vlastní autentizaci, schvalování stále vyžaduje Firebase relaci',async()=>{
+ for(const path of ['/api/mcp','/api/oauth?op=register'])assert.ok(passed(await call(path)));
+ for(const path of ['/api/drafts','/api/teachers','/api/plans'])assert.equal((await call(path,{authorization:'Bearer opaque-placeholder'})).status,401);
+ const previous=process.env.PLANOVNA_ORIGIN;process.env.PLANOVNA_ORIGIN='https://planovna.example';
+ try {
+  const resource=await call('/.well-known/oauth-protected-resource/api/mcp');assert.equal(resource.status,200);
+  assert.equal((await resource.json()).resource,'https://planovna.example/api/mcp');
+  const server=await call('/.well-known/oauth-authorization-server');assert.equal(server.status,200);
+  const data=await server.json();assert.deepEqual(data.code_challenge_methods_supported,['S256']);
+ }finally{if(previous===undefined)delete process.env.PLANOVNA_ORIGIN;else process.env.PLANOVNA_ORIGIN=previous;}
+});

@@ -2,6 +2,7 @@
 // Pustí dál jen požadavky s platným Firebase ID tokenem projektu v cookie relace;
 // ostatní pošle na přihlášení. Token se ověřuje podpisem proti veřejným klíčům Googlu,
 // takže tu není potřeba žádný tajný klíč ani service account.
+import {oauthMetadata} from "./auth/oauth-meta.js";
 import {allowedTeacher} from "./auth/policy.js";
 import {next} from "@vercel/functions";
 import {createRemoteJWKSet, jwtVerify} from "jose";
@@ -54,6 +55,16 @@ async function signedIn(request) {
 
 export default async function middleware(request) {
   const url = new URL(request.url);
+  if (["/.well-known/oauth-authorization-server","/.well-known/oauth-authorization-server/api/mcp",
+       "/.well-known/oauth-protected-resource","/.well-known/oauth-protected-resource/api/mcp"].includes(url.pathname)) {
+    try {
+      const metadata=oauthMetadata(process.env.PLANOVNA_ORIGIN);
+      return Response.json(url.pathname.includes("oauth-authorization-server") ? metadata.authorizationServer : metadata.protectedResource,
+        {headers:{...headers,"Cache-Control":"no-store","Access-Control-Allow-Origin":"*"}});
+    } catch {return Response.json({error:"MCP není nakonfigurované."},{status:503});}
+  }
+  // These endpoints enforce their own OAuth/bearer authentication in the function.
+  if (["/api/mcp","/api/oauth"].includes(url.pathname)) return next({headers:{...headers,"Cache-Control":"no-store"}});
   if (url.pathname === keyPath) return keyModule();
   if (url.pathname === "/login") return Response.redirect(new URL(loginPath + url.search, url), 308);
   if (open(url.pathname) || await signedIn(request)) return next({headers});

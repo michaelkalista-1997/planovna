@@ -1,0 +1,29 @@
+# MCP pro Plánovnu
+
+Adresa produkčního MCP serveru je https://planovna.vercel.app/api/mcp. Používá Streamable HTTP a OAuth s autorizačním kódem a PKCE S256. Přihlášení probíhá přes stávající Firebase e-mail a heslo v prohlížeči. Učitel potřebuje ověřenou adresu přesně v doméně ssps.cz a aktivní profil.
+
+## Připojení AI
+
+V AI klientovi přidejte vzdálený MCP server s uvedenou adresou a podporou OAuth. Klient načte veřejná metadata, zaregistruje přesnou návratovou adresu a otevře přihlášení do Plánovny. Na stránce Připojení AI zkontrolujte jméno klienta, adresu pro návrat a požadovaná oprávnění a potvrďte přístup. Heslo se zadává pouze do přihlašovací stránky Plánovny.
+
+Oprávnění plans:read umožňuje čtení dostupných plánů, plans:draft ukládání návrhů. Zpřístupněné nástroje jsou list_my_plans, read_plan, list_drafts, read_draft, read_reference a save_draft. AI klient musí podporovat OAuth discovery, dynamickou registraci klienta, parametr resource a PKCE S256. Konkrétní klient se konfigurací může lišit.
+
+Přístupový token platí nejvýše jednu hodinu. Tato verze nevydává obnovovací tokeny, po vypršení je potřeba znovu autorizovat připojení. V Plánovně otevřete Připojení AI a tlačítkem Odvolat přístup můžete již udělené oprávnění okamžitě odvolat. Každý požadavek navíc kontroluje aktuální stav Firebase účtu a aktivaci profilu. Odebrané přiřazení předmětu se uplatní při další operaci s návrhem.
+
+## Návrhy a schválení
+
+Učitel může přes MCP číst a navrhovat změny jen u vlastních předmětů. Správce má přístup ke všem plánům. Nový předmět může vzniknout jako návrh v IT, KB i GYM. ID přidělí server, nové přiřazení vznikne až po schválení a obsahuje autora návrhu.
+
+Požádejte AI například o návrh druhého pololetí vašeho předmětu při zachování hodin nebo o založení nového tematického plánu. AI načte povolený plán, jeho revizi a podle potřeby katalog kompetencí a kurzů. Uložený návrh vrátí odkaz do přehledu Návrhy AI.
+
+Učitel nebo správce v Plánovně uvidí změny údajů, témat, činností, hodin, kompetencí a kurzů. Návrh může před schválením upravit. Tlačítko Schválit a zveřejnit provede transakční zápis do platných plánů. MCP nemá schvalovací nástroj ani přístup k přímému ukládání plánů. Schválení vyžaduje Firebase relaci webu a kontrolu původu požadavku. Připojovací MCP token k tomu nestačí.
+
+Při změně výchozího plánu server schválení odmítne a vyžádá nový návrh podle aktuální revize. Stejně odmítne schválení po odebrání přístupu učitele. Při schválení se uchová předchozí verze a autor i schvalující v kolekci plan_history. Návrh lze také zahodit.
+
+## Provoz
+
+Používají se stávající proměnné PLANOVNA_ORIGIN, FIREBASE_SERVICE_ACCOUNT a FIRESTORE_PLANS_ENABLED. Další přihlašovací služba ani ruční registrace OAuth aplikace nejsou potřeba. Přímý klientský přístup do Firestore dál zakazují firestore.rules.
+
+Nové kolekce vzniknou při prvním použití. Jsou to plan_drafts, plan_history, oauthClients, oauthPending, oauthCodes, oauthTokens, oauthGrants a oauthRateLimits. Kódy a tokeny jsou v databázi vedené pod hashi. Expirace je vynucená serverem. U dočasných OAuth kolekcí lze nastavit Firestore TTL na cleanupAt pro průběžný úklid. Platnost oprávnění na TTL nezávisí. Role správce zůstává v teachers pod role admin a active true.
+
+Veřejné cesty jsou pouze metadata OAuth, /api/oauth s vlastní autorizací a /api/mcp s ověřením přístupového tokenu. /api/plans, /api/drafts a /api/teachers dál chrání Firebase brána a vlastní serverové kontroly.

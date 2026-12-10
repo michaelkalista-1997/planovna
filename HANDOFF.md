@@ -250,3 +250,9 @@ Vercel tímto krokem nebyl znovu nasazen ani nebyly nastavované jeho serverové
 ## Správce a přiřazení ve webu
 
 Role správce se uchovává v serverovém dokumentu `teachers/<uid>` jako `role: "admin"` s `active: true`. Klient ji nemůže nastavit. Správce může upravit všechny plány a otevřít odkaz Přiřazení učitelů. Server `/api/teachers` ověřuje administrátorskou roli při každé změně. Přiřazení nahradí seznam vlastníků a aktivuje uvedené existující školní účty, jejichž ověření e-mailu se dál vyžaduje při přihlášení. Založení účtů zůstává ve Firebase konzoli. Změny přiřazení mají kontrolu souběžné editace.
+
+## MCP a návrhy plánů
+
+MCP používá endpoint `/api/mcp` a OAuth discovery s PKCE. Podrobný postup připojení i provozní informace jsou v MCP.md. Ve webu přibyly odkazy Návrhy AI a Připojení AI. Stávající Firebase přihlášení e-mailem a heslem zůstává způsobem ověření učitelů.
+
+AI může číst dostupné podklady a vytvářet návrhy nových plánů nebo změn vlastních předmětů. Správce pracuje se všemi plány. Schválení přes `/api/drafts` je přístupné pouze s Firebase relací webu a kontroluje aktuální přiřazení a revizi. OAuth MCP token sám ke schválení nestačí. Historie schválení se ukládá do plan_history.
