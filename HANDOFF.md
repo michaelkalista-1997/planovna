@@ -1,16 +1,56 @@
 # Předávka pro Rodneyho McKaye: Plánovna na Vercelu s Firebase Authentication
 
-> Aktualizace pro ruční nasazení z 10. prosince 2026. Použij větev `vercel-firebase-auth`. Firestore `(default)` v `europe-west3` má nasazená pravidla a obsahuje 51 plánů. Serverový účet `planovna-vercel@planovna-a6290.iam.gserviceaccount.com` má role Cloud Datastore User a Firebase Authentication Viewer. Nový kód dosud nebyl nasazen na Vercel. Starší části předávky níže popisují původní stav. Pro aktuální kroky použij [postup ručního nasazení](ADRIAN-NASAZENI-FIRESTORE.md) a následující seznam.
+> Stav 10. prosince 2026 večer: **nový kód je nasazený na produkci a Firestore je zapnutý.** Pracovní větev je `vercel-firebase-auth`. Starší části předávky níže popisují původní stav; aktuální je tento úvod, [FIRESTORE.md](FIRESTORE.md) a [postup nasazení](ADRIAN-NASAZENI-FIRESTORE.md).
 
-## Zbývá pro přechod produkce na Firestore
+## Nasazení Firestore 10. prosince 2026 (Adrian s Claude Code)
 
-1. Ve Vercel projektu `planovna` v týmu CzechITAcademy ponech `FIREBASE_API_KEY` a doplň do Production `FIREBASE_SERVICE_ACCOUNT` jako celý JSON serverového účtu s typem Sensitive/Secret. JSON je soukromý a předává se mimo veřejný repozitář.
-2. Nastav `PLANOVNA_ORIGIN=https://planovna.vercel.app` a `FIRESTORE_PLANS_ENABLED=true`.
-3. Ve Firebase založ osobní účty, ověř adresy @ssps.cz a aktivuj jejich profily příkazem `teacher`. Předměty přiřaď příkazem `assign` podle potvrzených adres v `PRIRAZENI-UCITELU.csv`. Při poslední kontrole nebyly účty založené a všechny plány měly prázdné `ownerUids`. Po zapnutí Firestore potřebuje každý přihlášený aktivní profil i pro čtení.
-4. Z kořene této větve spusť `npm ci`, `npm test`, `npx vercel link --yes --scope czech-ita-cademy-a34e0ae3 --project planovna` a `npx vercel deploy --prod --yes`. Při ručním uploadu přenes celý zdrojový projekt včetně `api`, `auth`, `middleware.js` a obou souborů package.
-5. Proveď kontroly se dvěma účty podle návodu, včetně odmítnutí přímého zápisu do cizího předmětu. Současné místní testy kontrolují pravidla aplikace. Produkční přihlášení a zápis vyžadují dokončení konfigurace.
+Co je hotové:
 
-Import je dokončený. Jeho opakování zachová existující dokumenty. Pro případ návratu nastav přepínač na `false` a proveď nové nasazení, aby se zobrazila publikovaná kopie.
+- **Firestore** `(default)` v `europe-west3`, pravidla z `firestore.rules` publikovaná, 51 plánů (import provedl Rodney).
+- **Vercel, Production:** `FIREBASE_SERVICE_ACCOUNT` (Sensitive; nový klíč účtu `planovna-vercel@planovna-a6290.iam.gserviceaccount.com`, vygenerovaný rovnou do Vercelu, nikde jinde uložený není), `PLANOVNA_ORIGIN=https://planovna.vercel.app`, `FIRESTORE_PLANS_ENABLED=true`. `FIREBASE_API_KEY` beze změny.
+- **Nasazení:** `planovna-hmk2z2vzb-czech-ita-cademy-a34e0ae3.vercel.app`, alias `https://planovna.vercel.app`. Obsah odpovídá commitu, který přidal tento odstavec.
+- V projektu Google Cloud jsou nově zapnutá API `firestore`, `firebaserules` a `iam`.
+
+Oprava, bez které `/api/plans` na Vercelu padalo (HTTP 500, `ERR_REQUIRE_ESM`): `firebase-admin` načítá `jwks-rsa` a ten volá `require('jose')`. `jose` 6 je jen ESM a běhové prostředí Vercel Functions takové `require` nepovolí (lokálně v Node 24 to projde, proto to testy nezachytily). V `package.json` je proto `overrides`, které dá knihovně `jwks-rsa` vlastní `jose` 5 (má i CommonJS). Middleware dál používá `jose` 6. **Ten blok `overrides` nemaž.** Lokálně jde chybu vyvolat takto:
+
+```sh
+node --no-experimental-require-module -e "require('firebase-admin/auth')"
+```
+
+Ověřeno na produkci se čtyřmi dočasnými účty (dva ověřené `@ssps.cz`, jeden neověřený `@ssps.cz`, jeden z cizí domény). Všechny účty, profily i zkušební plán jsou po zkoušce smazané; v databázi je zase 51 plánů, 0 profilů a v Authentication 0 účtů.
+
+| Zkouška | Výsledek |
+| --- | --- |
+| Nepřihlášený: `/` → login, `/plans.json` a `/api/plans` | 302, 401, 401 |
+| Cizí doména nebo neověřený školní e-mail | stránka 302, API 401 |
+| Ověřený školní účet bez aktivního profilu | API 403 |
+| Aktivní učitel načte plány | 200, 51 plánů, nic k úpravě |
+| Učitel založí vlastní plán a uloží ho | 200, revize 1 → 2 |
+| Uložení ze staré revize | 409 |
+| Druhý učitel zapíše do cizího plánu | 403, obsah i revize beze změny |
+| Zápis do importovaného plánu bez přiřazení | 403 |
+| Zápis bez hlavičky `Origin` nebo z cizího původu | 403 |
+| HTML v ročníku nebo v hodinách | 422 |
+| Pokus poslat vlastní `ownerUids` | vlastníci v databázi se nezmění |
+| Přímé čtení Firestore tokenem učitele | 403 |
+| `assign` na druhého učitele | nový vlastník uloží, původní dostane 403 |
+| `teacher … disable` | čtení i zápis 403 |
+| Odvolání relací a zablokování účtu ve Firebase | API 401, přihlášení odmítnuto |
+| Prohlížeč: přihlášení, vlastní plán v editoru, uložení | funguje, „Uloženo pro návštěvníky.“ |
+| Prohlížeč: cizí plán (výchozí IT i vlastní GYM) | jen ke čtení, bez formuláře |
+
+Neověřeno: doručení ověřovacího e-mailu skutečnému učiteli (zkušební účty měly ověření nastavené správcem) a export do DOCX.
+
+## Zbývá
+
+1. Ve Firebase založit osobní účty učitelů s adresou `@ssps.cz`. Učitel si adresu ověří odkazem z e-mailu, který mu přihlašovací stránka pošle při prvním přihlášení.
+2. Aktivovat profily příkazem `teacher` a přiřadit předměty příkazem `assign` podle potvrzených adres v `PRIRAZENI-UCITELU.csv`. Dokud to není, nikdo se do aplikace nedostane: se zapnutým Firestore potřebuje i čtení aktivní profil.
+3. Zopakovat kontrolu se dvěma skutečnými účty.
+4. Vercel dál není propojený s GitHubem, push nic nenasadí. Nasazuje ručně Adrian (`npx vercel deploy --prod --yes`).
+
+Pro případ návratu nastav `FIRESTORE_PLANS_ENABLED=false` a nasaď znovu; zobrazí se publikovaná kopie z `plans.json`.
+
+Serverový účet má dva klíče: jeden vytvořený při importu (má ho Michael) a jeden ve Vercelu. Až nebude místní administrace potřeba, ten první je dobré v Google Cloud smazat.
 
 
 Stav k 10. 12. 2026 (druhá verze: po výměně API klíče a bezpečnostní kontrole). Nasazení a přihlašování připravil Adrian (tým CzechITAcademy) s Claude Code.

@@ -10,5 +10,10 @@
     "@vercel/functions": "^3.12.2",
     "firebase-admin": "^14.6.0",
     "jose": "^6.3.1"
+  },
+  "overrides": {
+    "jwks-rsa": {
+      "jose": "^5.10.0"
+    }
   }
 }
