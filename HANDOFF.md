@@ -1,5 +1,18 @@
 # Předávka pro Rodneyho McKaye: Plánovna na Vercelu s Firebase Authentication
 
+> Aktualizace pro ruční nasazení z 10. prosince 2026. Použij větev `vercel-firebase-auth`. Firestore `(default)` v `europe-west3` má nasazená pravidla a obsahuje 51 plánů. Serverový účet `planovna-vercel@planovna-a6290.iam.gserviceaccount.com` má role Cloud Datastore User a Firebase Authentication Viewer. Nový kód dosud nebyl nasazen na Vercel. Starší části předávky níže popisují původní stav. Pro aktuální kroky použij [postup ručního nasazení](ADRIAN-NASAZENI-FIRESTORE.md) a následující seznam.
+
+## Zbývá pro přechod produkce na Firestore
+
+1. Ve Vercel projektu `planovna` v týmu CzechITAcademy ponech `FIREBASE_API_KEY` a doplň do Production `FIREBASE_SERVICE_ACCOUNT` jako celý JSON serverového účtu s typem Sensitive/Secret. JSON je soukromý a předává se mimo veřejný repozitář.
+2. Nastav `PLANOVNA_ORIGIN=https://planovna.vercel.app` a `FIRESTORE_PLANS_ENABLED=true`.
+3. Ve Firebase založ osobní účty, ověř adresy @ssps.cz a aktivuj jejich profily příkazem `teacher`. Předměty přiřaď příkazem `assign` podle potvrzených adres v `PRIRAZENI-UCITELU.csv`. Při poslední kontrole nebyly účty založené a všechny plány měly prázdné `ownerUids`. Po zapnutí Firestore potřebuje každý přihlášený aktivní profil i pro čtení.
+4. Z kořene této větve spusť `npm ci`, `npm test`, `npx vercel link --yes --scope czech-ita-cademy-a34e0ae3 --project planovna` a `npx vercel deploy --prod --yes`. Při ručním uploadu přenes celý zdrojový projekt včetně `api`, `auth`, `middleware.js` a obou souborů package.
+5. Proveď kontroly se dvěma účty podle návodu, včetně odmítnutí přímého zápisu do cizího předmětu. Současné místní testy kontrolují pravidla aplikace. Produkční přihlášení a zápis vyžadují dokončení konfigurace.
+
+Import je dokončený. Jeho opakování zachová existující dokumenty. Pro případ návratu nastav přepínač na `false` a proveď nové nasazení, aby se zobrazila publikovaná kopie.
+
+
 Stav k 10. 12. 2026 (druhá verze: po výměně API klíče a bezpečnostní kontrole). Nasazení a přihlašování připravil Adrian (tým CzechITAcademy) s Claude Code.
 Tenhle soubor popisuje, co je nastavené, jak to funguje, co ukázala bezpečnostní kontrola a čím navázat.
 
