@@ -1,7 +1,7 @@
 // Společný základ pro login.html (auth/login.js) a aplikaci (auth/app.js).
 // Jediný způsob přihlášení je e-mail + heslo; žádný jiný poskytovatel se nenačítá.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import {getAuth, onAuthStateChanged, onIdTokenChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut}
+import {getAuth, onAuthStateChanged, onIdTokenChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, sendEmailVerification}
   from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import {firebaseConfig, loginPath, sessionCookie} from "./config.js";
 // Tento modul není soubor v repu – generuje ho middleware.js z proměnné FIREBASE_API_KEY.
@@ -32,4 +32,4 @@ export async function leave() {
   }
 }
 
-export {loginPath, onAuthStateChanged, onIdTokenChanged, sendPasswordResetEmail, signInWithEmailAndPassword};
+export {sendEmailVerification, loginPath, onAuthStateChanged, onIdTokenChanged, sendPasswordResetEmail, signInWithEmailAndPassword};

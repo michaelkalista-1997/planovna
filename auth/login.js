@@ -1,4 +1,4 @@
-import {auth, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, writeSessionCookie} from "./session.js";
+import {sendEmailVerification, clearSessionCookie, auth, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, writeSessionCookie} from "./session.js";
 
 const form = document.querySelector("#login");
 const message = form.querySelector(".login-error");
@@ -43,13 +43,19 @@ function bouncing() {
 onAuthStateChanged(auth, async user => {
   if (!user) { form.hidden = false; form.elements.email.focus(); return; }
   try {
+    if(!/^[^@\s]+@ssps\.cz$/i.test(user.email||"")) throw new Error("school-email");
+    if(!user.emailVerified) {
+      await sendEmailVerification(user);
+      throw new Error("verify-email");
+    }
     writeSessionCookie(await user.getIdToken(true));
     if (bouncing()) throw new Error("server odmítá přihlášení");
     location.replace(destination());
   } catch (error) {
+    clearSessionCookie();
     form.hidden = false;
     submit.disabled = false;
-    message.textContent = error.code ? explain(error) : "Server přihlášení nepřijal. Zkuste to za chvíli znovu nebo kontaktujte správce Plánovny.";
+    message.textContent = error.message === "school-email" ? "Použijte školní adresu @ssps.cz." : error.message === "verify-email" ? "Ověřte školní e-mail pomocí zaslané zprávy a potom se znovu přihlaste." : error.code ? explain(error) : "Server přihlášení nepřijal. Zkuste to za chvíli znovu nebo kontaktujte správce Plánovny.";
   }
 });
 

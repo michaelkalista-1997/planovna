@@ -1,3 +1,8 @@
 planovna-github-pages.zip
 HANDOFF.md
 middleware.test.js
+
+**/*.test.js
+scripts
+FIRESTORE.md
+firestore.rules

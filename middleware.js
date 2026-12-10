@@ -2,6 +2,7 @@
 // Pustí dál jen požadavky s platným Firebase ID tokenem projektu v cookie relace;
 // ostatní pošle na přihlášení. Token se ověřuje podpisem proti veřejným klíčům Googlu,
 // takže tu není potřeba žádný tajný klíč ani service account.
+import {allowedTeacher} from "./auth/policy.js";
 import {next} from "@vercel/functions";
 import {createRemoteJWKSet, jwtVerify} from "jose";
 import {firebaseConfig, keyPath, loginPath, sessionCookie} from "./auth/config.js";
@@ -45,7 +46,7 @@ async function signedIn(request) {
   if (!token) return false;
   try {
     const {payload} = await jwtVerify(token, keys, {issuer, audience: firebaseConfig.projectId, algorithms: ["RS256"]});
-    return Boolean(payload.sub) && payload.firebase?.sign_in_provider === "password";
+    return Boolean(payload.sub) && allowedTeacher(payload);
   } catch {
     return false;
   }

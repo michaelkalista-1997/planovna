@@ -4,6 +4,8 @@ const pagesSnapshot=document.documentElement.dataset.pagesSnapshot;
 const externalSite=Boolean(pagesSnapshot) || location.hostname.endsWith(".github.io") || (window.PLANOVNA_API_ORIGIN && window.PLANOVNA_API_ORIGIN!==location.origin);
 const serverOrigin=externalSite ? window.PLANOVNA_API_ORIGIN || hostedOrigin : location.origin;
 const sharedPlans=new Map();
+let firebasePlans=false;
+const firebaseSite=location.hostname==="planovna.vercel.app" || location.hostname.endsWith(".vercel.app") || document.cookie.split(/;\s*/).some(item=>item.startsWith("planovna_session="));
 let administrator=false;
 let loaded=false;
 
@@ -18,25 +20,38 @@ async function requestApi(path,options={}) {
 }
 
 async function readPublishedPlans() {
-  if (!externalSite) return {records:await requestApi("plans"),copy:false};
+  const validate=records=>Promise.all(records.map(async record=>(await import("./auth/plans.js")).validateRecord(record)));
+  if(firebaseSite) {
+    const response=await fetch("/api/plans",{credentials:"same-origin",cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"Databázi nelze načíst.");
+    if(data.enabled!==false) {
+      firebasePlans=true;administrator=true;
+      return {records:await validate(data.records),copy:false};
+    }
+  }
+  if (!externalSite) return {records:await validate(await requestApi("plans")),copy:false};
   const response=await fetch(pagesSnapshot || "plans.json",{cache:"no-cache",credentials:"same-origin"});
   if (!response.ok) throw new Error("Soubor plans.json s publikovanými plány se nepodařilo načíst.");
   const records=await response.json();
   if (!Array.isArray(records)) throw new Error("Soubor plans.json nemá formát exportu Plánovny.");
-  return {records,copy:true};
+  return {records:await validate(records),copy:true};
 }
 
 function showAccessMode(copy) {
-  const label=administrator ? "Správce" : "Pouze ke čtení";
+  const label=firebasePlans ? "Učitel · vlastní předměty k úpravě" : administrator ? "Správce" : "Pouze ke čtení";
   document.querySelector(".local").textContent=copy ? label+(location.hostname.endsWith(".github.io") ? " · kopie z GitHub Pages" : " · publikovaná kopie") : label;
 }
 
 async function saveShared(program,plan) {
   const key=program+"/"+plan.id;
   const revision=sharedPlans.get(key)?.revision||0;
-  const result=await requestApi("plans",{method:"PUT",headers:{"Content-Type":"application/json"},
+  const result=firebasePlans ? await (async()=>{
+    const response=await fetch("/api/plans",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({program,plan,revision})});
+    const result=await response.json();if(!response.ok)throw new Error(result.error);return result;
+  })() : await requestApi("plans",{method:"PUT",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({program,plan,revision})});
-  sharedPlans.set(key,{program,plan:structuredClone(plan),revision:result.revision});
+  sharedPlans.set(key,{program,plan:structuredClone(plan),revision:result.revision,canEdit:true});
 }
 
 function showPasswordLogin() {
@@ -83,6 +98,7 @@ async function startAccess() {
     const {records,copy}=await readPublishedPlans();
     for (const record of records) sharedPlans.set(record.program+"/"+record.plan.id,record);
     if(entry) history.replaceState(null,"",location.pathname+location.hash);
+    if(firebasePlans){controls.textContent="Učitel · upravovat lze přiřazené předměty";document.body.classList.remove("visitor");showAccessMode(false);loaded=true;route();return;}
     const link=document.createElement("a");
     if(administrator){
       link.textContent="Ukončit správu";link.href=publicSite;

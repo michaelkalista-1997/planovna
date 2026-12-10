@@ -1,6 +1,6 @@
 const wordNS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const elements = (node, tag) => Array.from(node.getElementsByTagNameNS(wordNS, tag));
-const sum = (rows, key) => rows.reduce((total,row) => total + row[key],0);
+const sum = (rows, key) => rows.reduce((total,row) => total + (Number.isFinite(Number(row[key])) ? Number(row[key]) : 0),0);
 const target = plan => plan.grade === 4 ? 60 : 68;
 const termRows = (plan,term) => plan.custom ? plan.rows.filter(row=>row.term===term) : plan.rows.slice(term*4,term*4+4);
 const planned = plan => sum(plan.rows,"hours");

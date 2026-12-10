@@ -3,7 +3,7 @@ const customKey = (program, id) => customPrefix + program + ":" + id;
 
 function customPlans(program) {
   const records = Array.from(sharedPlans.values()).filter(item=>item.program===program && item.plan.custom).map(item=>structuredClone(item.plan));
-  if(!administrator) return records;
+  if(!administrator || firebasePlans) return records;
   try {
     const prefix = customKey(program, "");
     for (const key of Object.keys(localStorage).filter(key => key.startsWith(prefix))) {

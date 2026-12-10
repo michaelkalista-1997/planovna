@@ -169,3 +169,10 @@ Seřazeno podle toho, co dává smysl udělat dřív.
   curl -s -o /dev/null -w "%{http_code}\n" https://planovna.vercel.app/plans.json   # musí být 401
   curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" -H "Accept: text/html" https://planovna.vercel.app/   # 302 na /login.html
   ```
+
+
+## Navazující změna připravená ve větvi
+
+Implementace ověřeného školního e-mailu a Firestore je popsaná v [FIRESTORE.md](FIRESTORE.md). Nahrazuje doporučení považovat všechny přihlášené za správce. Přístup k úpravám je nyní založen na aktivním učitelském profilu a UID přiřazených ke konkrétnímu plánu. API kontroluje oprávnění při každém zápisu v transakci. Pole ze stávajících plánů validuje společný modul před vykreslením a na serveru před uložením.
+
+Zapnutí vyžaduje Firestore, serverové přihlašovací údaje, pravidla, import a přiřazení vlastníků podle FIRESTORE.md. `FIRESTORE_PLANS_ENABLED` ovládá přechod na databázi. Po nasazení nové brány se může přihlásit pouze ověřená adresa s přesnou doménou ssps.cz a heslovým poskytovatelem.

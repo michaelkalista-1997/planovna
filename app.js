@@ -15,7 +15,7 @@ const storageKey = (program,id) => "planovna-v1-" + (program === "it" ? "" : pro
 function readPlan(program,original) {
   const shared=sharedPlans.get(program+"/"+original.id);
   let saved=shared?.plan;
-  if(!saved && administrator) {
+  if(!saved && administrator && !firebasePlans) {
     try { saved=JSON.parse(localStorage.getItem(storageKey(program,original.id))); }
     catch { saved=null; }
   }
@@ -185,7 +185,7 @@ function route(){
     link.textContent=programId.toUpperCase();link.href=programPath();
     if (/^novy(?:-[1-4])?$/.test(section)) customEditor(null,Number(section.split('-')[1]) || 1);
     else if (!plans.length) emptyProgram(program);
-    else if (selected && !administrator) reader(selected);
+    else if (selected && (!administrator || (firebasePlans && !sharedPlans.get(programId+"/"+selected.id)?.canEdit))) reader(selected);
     else if (selected?.custom) customEditor(selected,selected.grade);
     else if(selected) editor(selected);
     else overview();
