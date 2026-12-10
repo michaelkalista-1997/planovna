@@ -28,7 +28,7 @@ export function clearSessionCookie() {
 export async function leave() {
   try { await signOut(auth); } finally {
     clearSessionCookie();
-    location.replace(loginPath);
+    location.replace("/");
   }
 }
 

@@ -34,25 +34,15 @@ test("API klíč se bere z proměnné prostředí, ne z repa", async () => {
   }
 });
 
-test("stránka bez přihlášení přesměruje na login a pamatuje si cíl", async () => {
-  const home = await call("/", {accept: "text/html"});
-  assert.equal(home.status, 302);
-  assert.equal(home.headers.get("location"), origin + "/login.html");
-
-  const deep = await call("/index.html?sprava=1", {"sec-fetch-dest": "document"});
-  assert.equal(deep.status, 302);
-  assert.equal(deep.headers.get("location"), origin + "/login.html?next=%2Findex.html%3Fsprava%3D1");
-
-  const query = await call("/?sprava=1", {accept: "text/html"});
-  assert.equal(query.headers.get("location"), origin + "/login.html?next=%2F%3Fsprava%3D1");
+test("veřejný web a zveřejněné plány jsou dostupné bez přihlášení", async () => {
+  for(const path of ['/', '/index.html', '/plans.json', '/app.js', '/access.js','/api/plans'])assert.ok(passed(await call(path)),path);
 });
-
-test("data a skripty bez přihlášení vrací 401, ne obsah", async () => {
-  for (const path of ["/plans.json", "/app.js", "/plans.js", "/middleware.js", "/package.json"]) {
-    const response = await call(path, {accept: "*/*"});
-    assert.equal(response.status, 401, path);
-    assert.match(response.headers.get("content-type"), /json/);
-  }
+test("správa a návrhy zůstávají chráněné",async()=>{
+ for(const path of ['/api/drafts','/api/teachers','/middleware.js','/package.json'])assert.equal((await call(path,{accept:'application/json'})).status,401,path);
+ const response=await call('/api/teachers?test=1',{accept:'text/html'});
+ assert.equal(response.status,302);assert.equal(response.headers.get('location'),origin+'/login.html?next=%2Fapi%2Fteachers%3Ftest%3D1');
+ const write=await middleware(new Request(origin+'/api/plans',{method:'PUT',headers:{accept:'application/json'}}));
+ assert.equal(write.status,401);
 });
 
 test("nesmyslný nebo cizí token neprojde", async () => {
@@ -62,7 +52,7 @@ test("nesmyslný nebo cizí token neprojde", async () => {
     .setAudience(firebaseConfig.projectId).setExpirationTime("1h")
     .sign(new TextEncoder().encode("not-the-google-key-not-the-google-key"));
   for (const token of ["abc", "a.b.c", forged]) {
-    const response = await call("/plans.json", {cookie: sessionCookie + "=" + token});
+    const response = await call("/api/drafts", {cookie: sessionCookie + "=" + token});
     assert.equal(response.status, 401);
   }
 });
@@ -74,7 +64,7 @@ test("platný Firebase ID token projde", {skip: !process.env.PLANOVNA_ID_TOKEN},
 
 test('MCP má vlastní autentizaci, schvalování stále vyžaduje Firebase relaci',async()=>{
  for(const path of ['/api/mcp','/api/oauth?op=register'])assert.ok(passed(await call(path)));
- for(const path of ['/api/drafts','/api/teachers','/api/plans'])assert.equal((await call(path,{authorization:'Bearer opaque-placeholder'})).status,401);
+ for(const path of ['/api/drafts','/api/teachers'])assert.equal((await call(path,{authorization:'Bearer opaque-placeholder'})).status,401);
  const previous=process.env.PLANOVNA_ORIGIN;process.env.PLANOVNA_ORIGIN='https://planovna.example';
  try {
   const resource=await call('/.well-known/oauth-protected-resource/api/mcp');assert.equal(resource.status,200);

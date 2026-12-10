@@ -27,11 +27,12 @@ async function readPublishedPlans() {
     const data=await response.json();
     if(!response.ok) throw new Error(data.error||"Databázi nelze načíst.");
     if(data.enabled!==false) {
-      firebasePlans=true;administrator=true;firebaseAdmin=data.role==="admin";
+      firebasePlans=true;administrator=["admin","teacher"].includes(data.role);firebaseAdmin=data.role==="admin";
       return {records:await validate(data.records),copy:false};
     }
+    firebasePlans=true;administrator=false;firebaseAdmin=false;
   }
-  if (!externalSite) return {records:await validate(await requestApi("plans")),copy:false};
+  if (!externalSite && !firebaseSite) return {records:await validate(await requestApi("plans")),copy:false};
   const response=await fetch(pagesSnapshot || "plans.json",{cache:"no-cache",credentials:"same-origin"});
   if (!response.ok) throw new Error("Soubor plans.json s publikovanými plány se nepodařilo načíst.");
   const records=await response.json();
@@ -40,7 +41,7 @@ async function readPublishedPlans() {
 }
 
 function showAccessMode(copy) {
-  const label=firebaseAdmin ? "Správce" : firebasePlans ? "Učitel · vlastní předměty k úpravě" : administrator ? "Správce" : "Pouze ke čtení";
+  const label=firebaseAdmin ? "Správce" : firebasePlans ? (administrator?"Učitel · vlastní předměty k úpravě":"Pouze ke čtení") : administrator ? "Správce" : "Pouze ke čtení";
   document.querySelector(".local").textContent=copy ? label+(location.hostname.endsWith(".github.io") ? " · kopie z GitHub Pages" : " · publikovaná kopie") : label;
 }
 
@@ -99,6 +100,7 @@ async function startAccess() {
     const {records,copy}=await readPublishedPlans();
     for (const record of records) sharedPlans.set(record.program+"/"+record.plan.id,record);
     if(entry) history.replaceState(null,"",location.pathname+location.hash);
+    if(firebasePlans && !administrator){const login=document.createElement("a");login.href="/login.html";login.textContent="Přihlášení učitele";controls.replaceChildren(login);document.body.classList.add("visitor");showAccessMode(copy);loaded=true;route();return;}
     if(firebasePlans){controls.replaceChildren();const pending=document.createElement("a");pending.href="#navrhy";pending.textContent="Návrhy AI";const connect=document.createElement("a");connect.href="#mcp";connect.textContent="Připojení AI";controls.append(pending," · ",connect," · ");const label=document.createElement("span");label.textContent=firebaseAdmin?"Správce · všechny plány":"Učitel · upravovat lze přiřazené předměty";controls.append(label);if(firebaseAdmin){const link=document.createElement("a");link.href="#ucitele";link.textContent="Přiřazení učitelů";controls.append(" · ",link);}document.body.classList.remove("visitor");showAccessMode(false);loaded=true;route();return;}
     const link=document.createElement("a");
     if(administrator){

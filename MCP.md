@@ -26,4 +26,4 @@ Používají se stávající proměnné PLANOVNA_ORIGIN, FIREBASE_SERVICE_ACCOUN
 
 Nové kolekce vzniknou při prvním použití. Jsou to plan_drafts, plan_history, oauthClients, oauthPending, oauthCodes, oauthTokens, oauthGrants a oauthRateLimits. Kódy a tokeny jsou v databázi vedené pod hashi. Expirace je vynucená serverem. U dočasných OAuth kolekcí lze nastavit Firestore TTL na cleanupAt pro průběžný úklid. Platnost oprávnění na TTL nezávisí. Role správce zůstává v teachers pod role admin a active true.
 
-Veřejné cesty jsou pouze metadata OAuth, /api/oauth s vlastní autorizací a /api/mcp s ověřením přístupového tokenu. /api/plans, /api/drafts a /api/teachers dál chrání Firebase brána a vlastní serverové kontroly.
+Zveřejněné plány a web lze číst bez přihlášení. GET /api/plans má veřejný režim bez metadat vlastníků. Úpravy plánů, /api/drafts a /api/teachers dál chrání Firebase brána a vlastní serverové kontroly. /api/oauth má vlastní autorizaci a /api/mcp ověření přístupového tokenu. Veřejné čtení nemění rozsah oprávnění MCP k návrhům.

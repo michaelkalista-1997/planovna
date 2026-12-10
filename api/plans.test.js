@@ -35,3 +35,30 @@ test('Správce upraví cizí plán pouze s aktivním profilem',async()=>{
   else {await assert.rejects(writePlan(db,{uid:'admin'},request),/forbidden/);assert.equal(writes.length,0);}
  }
 });
+
+import {createPlansHandler} from './plans.js';
+import {readFile} from 'node:fs/promises';
+const sample=JSON.parse(await readFile(new URL('../plans.json',import.meta.url)))[0];
+test('Veřejné API vrací pouze zveřejněné plány bez UID a oprávnění k úpravám',async()=>{
+ const previous=process.env.FIRESTORE_PLANS_ENABLED,oldOrigin=process.env.PLANOVNA_ORIGIN;
+ process.env.FIRESTORE_PLANS_ENABLED='true';process.env.PLANOVNA_ORIGIN='https://planovna.example';
+ try {
+  let profile={active:true,role:'teacher'};
+  const handler=createPlansHandler(()=>({
+   auth:{verifyIdToken:async token=>{if(token==='invalid')throw Error('invalid');return {uid:'teacher',email:'teacher@ssps.cz',email_verified:true,firebase:{sign_in_provider:'password'}};}},
+   db:{doc:()=>({get:async()=>({data:()=>profile})}),collection:()=>({get:async()=>({docs:[{data:()=>({...sample,ownerUids:['secret-owner'],privateMetadata:'hidden'})}]})})}
+  }));
+  async function invoke(method,cookie){const result={headers:{},setHeader(k,v){this.headers[k]=v;},status(s){this.code=s;return this;},json(data){this.data=data;return this;}};await handler({method,headers:{...(cookie?{cookie:'planovna_session='+cookie}:{}),origin:'https://planovna.example'}},result);return result;}
+  for(const cookie of [undefined,'invalid']){
+   const response=await invoke('GET',cookie);assert.equal(response.code,200);assert.equal(response.data.role,'visitor');assert.equal(response.data.uid,undefined);
+   assert.deepEqual(Object.keys(response.data.records[0]).sort(),['canEdit','plan','program','revision']);assert.equal(response.data.records[0].canEdit,false);
+   assert.equal((await invoke('PUT',cookie)).code,401);
+  }
+  const teacher=await invoke('GET','valid');assert.equal(teacher.data.role,'teacher');assert.equal(teacher.data.records[0].canEdit,false);assert.equal(teacher.data.records[0].ownerUids,undefined);
+  profile={active:true,role:'admin'};const admin=await invoke('GET','valid');assert.equal(admin.data.role,'admin');assert.equal(admin.data.records[0].canEdit,true);assert.deepEqual(admin.data.records[0].ownerUids,['secret-owner']);
+  profile={active:false,role:'admin'};const disabled=await invoke('GET','valid');assert.equal(disabled.data.role,'visitor');assert.equal(disabled.data.records[0].canEdit,false);assert.equal((await invoke('PUT','valid')).code,403);
+ } finally {
+  if(previous===undefined)delete process.env.FIRESTORE_PLANS_ENABLED;else process.env.FIRESTORE_PLANS_ENABLED=previous;
+  if(oldOrigin===undefined)delete process.env.PLANOVNA_ORIGIN;else process.env.PLANOVNA_ORIGIN=oldOrigin;
+ }
+});

@@ -1,5 +1,11 @@
 # Předávka pro Rodneyho McKaye: Plánovna na Vercelu s Firebase Authentication
 
+## Aktuální veřejné čtení
+
+Plánovna na Vercelu umožňuje veřejné prohlížení zveřejněných plánů bez přihlášení. GET /api/plans vrací návštěvníkům pouze program, plán, revizi a canEdit false. Firebase UID, seznamy vlastníků, návrhy a historie se veřejně nevydávají. Middleware propouští jen potřebné statické soubory a veřejný čtecí endpoint. Zápis, schválení návrhu, přiřazení učitelů a přístup MCP dál vyžadují své dosavadní ověření.
+
+Odkaz Přihlášení učitele otevírá stávající Firebase přihlášení e-mailem a heslem. Po přihlášení se aktivnímu učiteli nabídnou jeho úpravy a správci všechny plány. Odhlášení vrací na veřejný přehled. Starší části předávky popisující neveřejný web již neodpovídají aktuálnímu nastavení.
+
 > Stav 10. prosince 2026 večer: **nový kód je nasazený na produkci a Firestore je zapnutý.** Pracovní větev je `vercel-firebase-auth`. Starší části předávky níže popisují původní stav; aktuální je tento úvod, [FIRESTORE.md](FIRESTORE.md) a [postup nasazení](ADRIAN-NASAZENI-FIRESTORE.md).
 
 ## Nasazení Firestore 10. prosince 2026 (Adrian s Claude Code)

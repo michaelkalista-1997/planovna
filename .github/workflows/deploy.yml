@@ -55,14 +55,16 @@ jobs:
       - name: Nasazení na produkci
         run: vercel deploy --prod --yes
 
-      - name: Produkce je po nasazení pořád za přihlášením
+      - name: Veřejné čtení a ochrana úprav po nasazení
         run: |
           check() {
             got=$(curl -s -o /dev/null -w '%{http_code}' -H "$3" "https://planovna.vercel.app$1")
             echo "$1 -> $got (čekáno $2)"
             test "$got" = "$2"
           }
-          check /plans.json 401 'Accept: application/json'
-          check /api/plans 401 'Accept: application/json'
-          check / 302 'Accept: text/html'
+          check /plans.json 200 'Accept: application/json'
+          check /api/plans 200 'Accept: application/json'
+          check / 200 'Accept: text/html'
           check /login.html 200 'Accept: text/html'
+          check /api/drafts 401 'Accept: application/json'
+          check /api/teachers 401 'Accept: application/json'

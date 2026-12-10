@@ -1,7 +1,5 @@
-// Vercel Routing Middleware – běží před každým požadavkem (i na statické soubory).
-// Pustí dál jen požadavky s platným Firebase ID tokenem projektu v cookie relace;
-// ostatní pošle na přihlášení. Token se ověřuje podpisem proti veřejným klíčům Googlu,
-// takže tu není potřeba žádný tajný klíč ani service account.
+// Public reading uses an explicit static allowlist and GET /api/plans.
+// Editing, administration and draft review retain Firebase authentication.
 import {oauthMetadata} from "./auth/oauth-meta.js";
 import {allowedTeacher} from "./auth/policy.js";
 import {next} from "@vercel/functions";
@@ -11,9 +9,11 @@ import {firebaseConfig, keyPath, loginPath, sessionCookie} from "./auth/config.j
 const keys = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 const issuer = "https://securetoken.google.com/" + firebaseConfig.projectId;
 
-// Bez přihlášení je dostupná jen přihlašovací stránka a to, co potřebuje k zobrazení.
-const open = path => path === loginPath || path === "/login" || path.startsWith("/auth/") ||
-  path === "/style.css" || path === "/school.css" || path === "/favicon.ico";
+const publicFiles=new Set(['/', '/index.html', '/plans.json', '/style.css', '/school.css', '/favicon.ico',
+  '/access.js','/app.js','/competencies.js','/course-catalog.js','/custom.js','/export.js',
+  '/fflate.js','/haxagon.js','/plans.js','/skill-data.js','/source.js','/template.js','/terminal.js','/timeline.js']);
+const open = path => path === loginPath || path === '/login' || path.startsWith('/auth/') ||
+  path.startsWith('/brand/') || publicFiles.has(path);
 
 const headers = {
   "X-Robots-Tag": "noindex, nofollow",
@@ -67,7 +67,8 @@ export default async function middleware(request) {
   if (["/api/mcp","/api/oauth"].includes(url.pathname)) return next({headers:{...headers,"Cache-Control":"no-store"}});
   if (url.pathname === keyPath) return keyModule();
   if (url.pathname === "/login") return Response.redirect(new URL(loginPath + url.search, url), 308);
-  if (open(url.pathname) || await signedIn(request)) return next({headers});
+  if ((["GET","HEAD"].includes(request.method) && open(url.pathname)) ||
+      (request.method === "GET" && url.pathname === "/api/plans") || await signedIn(request)) return next({headers});
 
   const page = request.method === "GET" && (request.headers.get("sec-fetch-dest") === "document" ||
     (request.headers.get("accept") || "").includes("text/html"));

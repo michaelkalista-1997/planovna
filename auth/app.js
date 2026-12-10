@@ -10,7 +10,7 @@ if (document.cookie.split("; ").some(item => item.startsWith(sessionCookie + "="
   onIdTokenChanged(auth, async user => {
     if (!user || !user.emailVerified || !/^[^@\s]+@ssps\.cz$/i.test(user.email||"")) {
       clearSessionCookie();
-      location.replace(loginPath + "?next=" + encodeURIComponent(location.pathname + location.search) + location.hash);
+      location.reload();
       return;
     }
     writeSessionCookie(await user.getIdToken());
