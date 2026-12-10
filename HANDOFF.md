@@ -1,7 +1,7 @@
 # Předávka pro Rodneyho McKaye: Plánovna na Vercelu s Firebase Authentication
 
-Stav k 10. 12. 2026. Nasazení a přihlašování připravil Adrian (tým CzechITAcademy) s Claude Code.
-Tenhle soubor popisuje, co je nastavené, jak to funguje a čím navázat.
+Stav k 10. 12. 2026 (druhá verze: po výměně API klíče a bezpečnostní kontrole). Nasazení a přihlašování připravil Adrian (tým CzechITAcademy) s Claude Code.
+Tenhle soubor popisuje, co je nastavené, jak to funguje, co ukázala bezpečnostní kontrola a čím navázat.
 
 ## Co je hotové
 
@@ -105,17 +105,51 @@ Přístup do Firebase konzole i do Vercel týmu spravuje Adrian.
 - Úpravy plánů dál žijí na `chatgpt.site` a nemají s Firebase účty nic společného.
 - Ochrana stojí na `middleware.js`. Kdo ho smaže, rozšíří seznam `open` nebo přesune web jinam, zpřístupní aplikaci všem.
 
+## Bezpečnostní kontrola (10. 12. 2026)
+
+### Co se kontrolovalo
+
+- **Klíče a tajemství:** všechny sledované soubory, všechny commity dosažitelné z větví na GitHubu (`main` i větev s touto změnou) a obsah `planovna-github-pages.zip`. Hledaly se známé formáty (Google, AWS, GitHub, OpenAI, Stripe, Slack a Vercel klíče, JWT, OAuth tokeny, privátní klíče, hesla v URL) a přiřazení typu `password=`, `token=`, `secret=`.
+- **Kód aplikace:** všechna místa, kde se do stránky vkládá HTML, práce s `localStorage`, externí odkazy, cizí knihovny.
+- **Přihlašovací brána:** co je dostupné bez přihlášení, přesměrování po přihlášení, cookie, hlavičky.
+- **Nastavení:** Firebase Authentication, API klíč, projekt na Vercelu, repo na GitHubu, `npm audit`.
+
+### Výsledek
+
+- **V repu, v jeho historii na větvích ani v zipu žádný klíč, token ani heslo není.** `npm audit` hlásí 0 zranitelností.
+- Brána drží: bez přihlášení jsou dostupné jen `login.html`, `/auth/*` a dva styly; parametr `next` vrací jen na stejnou doménu; podvržený token neprojde.
+- Firebase: jen e-mail + heslo, registrace vypnutá, ochrana proti zjišťování existence e-mailů zapnutá.
+- Vercel: `FIREBASE_API_KEY` je uložený jako Secret; náhledová nasazení jsou za přihlášením do Vercelu.
+
+### Nálezy
+
+| # | Závažnost | Nález | Co s tím |
+| --- | --- | --- | --- |
+| 1 | Střední | **Starý commit s původním API klíčem je na GitHubu pořád dohledatelný** přes své SHA (`3bb9e82…`), i když už není v žádné větvi. Klíč v něm je smazaný a nefunkční. | Úplné odstranění umí jen podpora GitHubu na žádost vlastníka repa. Není to nutné, klíč je mrtvý. |
+| 2 | Střední | **Některá pole plánů se vkládají do stránky bez ošetření**: `grade`, `id`, `hours`, `study` (`access.js` → `reader`, `app.js` → `listCards`, `navigation`, `editor`; `sum()` v `export.js` čísla nepřevádí). Textová pole (název, témata, poznámky) ošetřená jsou. Kdo může zapsat data plánu, může tak vložit skript, který se spustí ostatním. | Dnes data pochází jen z `plans.json` v repu, takže to zneužije jen někdo se zápisem do repa. **Před zapnutím úprav přes Firestore to opravit**: při načtení převádět `grade`, `hours`, `study` na čísla, `id` kontrolovat proti vzoru a totéž vynutit v pravidlech Firestore. |
+| 3 | Střední | **Repo i GitHub Pages jsou veřejné**, takže `plans.json` (včetně příjmení schvalujících učitelů) je veřejně čitelný mimo bránu. | Rozhodnutí vlastníka: vypnout Pages a zneveřejnit repo, nebo přesunout data mimo repo. |
+| 4 | Nízká | **Firebase nemá nastavenou politiku hesel** (výchozí minimum je 6 znaků) a nemá druhý faktor. | V konzoli Authentication → Settings → Password policy nastavit delší minimum a vynucení. Ideálně ještě před založením prvních účtů. |
+| 5 | Nízká | **Větev `main` není chráněná** a z ní se publikují GitHub Pages; push protection proti nahrání tajemství se nepodařilo ověřit (stav není přes API vidět). | Vlastník repa: zapnout Secret scanning + Push protection a případně ochranu `main`. |
+| 6 | Nízká | **Cookie relace není `HttpOnly`** – zapisuje ji skript v prohlížeči. Skript vložený do stránky (viz nález 2) by z ní přečetl přihlašovací token. Token je ale stejně dostupný i z úložiště Firebase v prohlížeči. | Řeší se opravou nálezu 2; případně doplnit Content-Security-Policy (aplikace má tři inline `onclick`, které by se musely přepsat). |
+| 7 | Nízká | **Zablokovaný nebo smazaný účet má přístup ještě až hodinu**, dokud nevyprší vydaný token. Middleware odvolání neověřuje. | Přijatelné pro tuhle aplikaci. Okamžité odvolání by vyžadovalo Firebase Admin SDK a service account na serveru. |
+| 8 | Info | Firebase SDK se načítá z `gstatic.com` v pevné verzi 13.5.0 bez kontroly integrity; `fflate.js` je přibalená knihovna (MIT). | Bez akce; při aktualizaci SDK změnit verzi v `auth/session.js`. |
+| 9 | Info | `planovna-github-pages.zip` obsahuje navíc `brand/vyuka.jpg` (fotka prázdné učebny, v metadatech sériové číslo fotoaparátu) a `brand/smichovska.svg`. Žádné osoby ani tajemství. | Bez akce; zip v repu není potřeba a jde smazat. |
+| 10 | Info | Na Vercelu zůstala tři starší nasazení z 10. 12. 2026, která v souboru `auth/config.js` obsahují smazaný klíč. Jsou za přihlášením do Vercelu a přihlášení v nich nefunguje. | Smazat ve Vercelu (Deployments) – vyžaduje potvrzení člověka. |
+
+Backend na `chatgpt.site` (přihlášení správce heslem, ukládání plánů) v repu není, takže zkontrolovat nešel. Bez přihlášení vrací jeho `/api/plans` 401.
+
 ## Jak pokračovat
 
 Seřazeno podle toho, co dává smysl udělat dřív.
 
-1. **Založit účty** lidem, kteří mají Plánovnu vidět (postup výše).
+1. **Nastavit politiku hesel** ve Firebase (nález 4) a **založit účty** lidem, kteří mají Plánovnu vidět (postup výše).
 2. **Rozhodnout, jak se bude nasazovat.** Možnosti:
    - nechat ruční `vercel deploy --prod` (nasazuje člen týmu CzechITAcademy);
    - vlastník repa nainstaluje Vercel GitHub App pro tohle repo a projekt se propojí (`vercel git connect`) – pak se nasazuje každým pushem do `main`;
    - přesunout repo pod organizaci `Czech-IT-Academy` na GitHubu, kde už Vercel App je.
 3. **Rozhodnout o veřejné kopii** (GitHub Pages + veřejné repo) – viz omezení výše.
 4. **Úpravy plánů přímo na Vercelu** (náhrada backendu z `chatgpt.site`). Doporučený směr je Cloud Firestore ve stejném Firebase projektu, protože přihlášení už tam je:
+   - **nejdřív opravit nález 2** z bezpečnostní kontroly (neošetřená pole plánů), jinak by přihlášený uživatel mohl ostatním podstrčit skript;
    - založit Firestore (EU lokace, např. `eur3`; lokaci nejde později změnit) a pravidla, která čtení i zápis povolí jen přihlášeným (`request.auth != null`);
    - v `access.js` jsou tři místa, přes která jdou všechna data: `readPublishedPlans()` (čtení), `saveShared()` (zápis s kontrolou `revision`) a `startAccess()` (rozhoduje, kdo je `administrator`). Stačí je přepojit na Firestore a přihlášeného uživatele brát jako správce – zbytek aplikace (editory v `app.js`, `custom.js`) už se správcem počítá;
    - záznamy mají tvar jako v `plans.json`: `{program, revision, plan}`, klíč `program + "/" + plan.id`; `plans.json` poslouží jako počáteční import;
