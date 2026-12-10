@@ -176,3 +176,12 @@ Seřazeno podle toho, co dává smysl udělat dřív.
 Implementace ověřeného školního e-mailu a Firestore je popsaná v [FIRESTORE.md](FIRESTORE.md). Nahrazuje doporučení považovat všechny přihlášené za správce. Přístup k úpravám je nyní založen na aktivním učitelském profilu a UID přiřazených ke konkrétnímu plánu. API kontroluje oprávnění při každém zápisu v transakci. Pole ze stávajících plánů validuje společný modul před vykreslením a na serveru před uložením.
 
 Zapnutí vyžaduje Firestore, serverové přihlašovací údaje, pravidla, import a přiřazení vlastníků podle FIRESTORE.md. `FIRESTORE_PLANS_ENABLED` ovládá přechod na databázi. Po nasazení nové brány se může přihlásit pouze ověřená adresa s přesnou doménou ssps.cz a heslovým poskytovatelem.
+
+
+## Firestore po importu 10. prosince 2026
+
+Firebase CLI je připojené k projektu planovna-a6290. Pravidla firestore.rules byla úspěšně publikována. Databáze (default) v europe-west3 obsahuje 51 plánů, 23 IT, 14 KB a 14 GYM. Import použil 44 záznamů z publikovaného plans.json a sedm chybějících výchozích IT plánů z aplikace. Aktuálnější soukromý export původního backendu nebyl k dispozici.
+
+Ve Firebase Authentication při kontrole nebyly žádné účty. Všechny importované plány mají prázdné ownerUids. Soubor PRIRAZENI-UCITELU.csv obsahuje obor, ročník, předmět, ID, text schvalovatele a prázdný sloupec pro potvrzené e-maily učitelů. Až budou účty založené a adresy potvrzené, lze použít příkazy teacher a assign podle ADRIAN-NASAZENI-FIRESTORE.md. Neodvozovat adresy jen z příjmení.
+
+Vercel tímto krokem nebyl znovu nasazen ani nebyly nastavované jeho serverové přihlašovací údaje.

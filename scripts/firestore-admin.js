@@ -2,11 +2,16 @@ import {initializeApp,cert} from 'firebase-admin/app';
 import {getFirestore} from 'firebase-admin/firestore';
 import {getAuth} from 'firebase-admin/auth';
 import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
 import {validateRecord} from '../auth/plans.js';
 initializeApp({credential:cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),projectId:'planovna-a6290'});
 const db=getFirestore(),[action,...args]=process.argv.slice(2);
 if(action==='import') {
   const records=JSON.parse(await readFile(args[0]||'plans.json','utf8')).map(validateRecord);
+  const sources=await Promise.all(['skill-data.js','source.js','plans.js'].map(name=>readFile(new URL('../'+name,import.meta.url),'utf8')));
+  const defaults=vm.runInNewContext(sources.join('\n')+'\n;seed');
+  const keys=new Set(records.map(r=>r.program+'/'+r.plan.id));
+  for(const plan of defaults)if(!keys.has('it/'+plan.id))records.push(validateRecord({program:'it',plan,revision:1}));
   for(const record of records)await db.runTransaction(async tx=>{
     const ref=db.doc('plans/'+record.program+'_'+record.plan.id);
     if(!(await tx.get(ref)).exists)tx.create(ref,{program:record.program,plan:record.plan,revision:record.revision||1,ownerUids:[]});
