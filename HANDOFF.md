@@ -46,7 +46,15 @@ Neověřeno: doručení ověřovacího e-mailu skutečnému učiteli (zkušební
 1. Ve Firebase založit osobní účty učitelů s adresou `@ssps.cz`. Učitel si adresu ověří odkazem z e-mailu, který mu přihlašovací stránka pošle při prvním přihlášení.
 2. Aktivovat profily příkazem `teacher` a přiřadit předměty příkazem `assign` podle potvrzených adres v `PRIRAZENI-UCITELU.csv`. Dokud to není, nikdo se do aplikace nedostane: se zapnutým Firestore potřebuje i čtení aktivní profil.
 3. Zopakovat kontrolu se dvěma skutečnými účty.
-4. Vercel dál není propojený s GitHubem, push nic nenasadí. Nasazuje ručně Adrian (`npx vercel deploy --prod --yes`).
+4. Sloučit PR #1 do `main`. Do té doby se nasazuje z větve `vercel-firebase-auth`.
+
+## Automatické nasazení
+
+Push do `main` nebo do `vercel-firebase-auth` spustí [.github/workflows/deploy.yml](.github/workflows/deploy.yml): testy, kontrola, že strom obsahuje přihlašovací bránu, `vercel deploy --prod` a nakonec ověření, že produkce bez přihlášení vrací 401. **Každý push do těchto větví tedy jde rovnou na produkci.**
+
+V repu není žádný token ani secret. Job se Vercelu prokáže krátkodobým OIDC tokenem GitHubu a pravidlo `planovna-github-deploy` v týmu CzechITAcademy ho vymění za přístup, který umí jen nasadit projekt `planovna`. Pravidlo pouští jen repo `michaelkalista-1997/planovna` a tyto dvě větve; další větev musí povolit Adrian. Proměnné prostředí job číst ani měnit nemůže, ty dál spravuje Adrian ve Vercelu.
+
+Až bude PR #1 sloučený, větev `vercel-firebase-auth` z workflow i z pravidla odeber, ať se nasazuje jen z `main`. Vercel s GitHubem propojený není (GitHub aplikace Vercelu k tomuhle repu nemá přístup), nasazení jde jen touhle cestou nebo ručně přes `npx vercel deploy --prod --yes`.
 
 Pro případ návratu nastav `FIRESTORE_PLANS_ENABLED=false` a nasaď znovu; zobrazí se publikovaná kopie z `plans.json`.
 

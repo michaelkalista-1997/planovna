@@ -1,0 +1,68 @@
+# Nasadí Plánovnu na Vercel (produkce, https://planovna.vercel.app) po každém pushi.
+#
+# V repu není žádný token. GitHub vydá jobu krátkodobý OIDC token a Vercel ho podle
+# pravidla "planovna-github-deploy" v týmu CzechITAcademy vymění za přístup, který umí
+# jen nasadit projekt planovna. Pravidlo pustí jen tohle repo a větve uvedené níže,
+# takže přidání další větve sem nestačí – musí ji povolit i správce Vercel týmu (Adrian).
+name: Nasazení na Vercel
+
+on:
+  push:
+    branches: [main, vercel-firebase-auth]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_PROJECT_ID: prj_6YEZpV6NOapGTenVfdBVZNg0qRme
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # Bez middleware.js by se aplikace nasadila bez přihlášení. Radši nenasadit nic.
+      - name: Kontrola, že strom obsahuje přihlašovací bránu
+        run: test -f middleware.js && test -f auth/policy.js && test -f api/plans.js
+
+      - run: npm ci
+
+      - run: npm test
+
+      # Stejná chyba, na které spadlo první nasazení: Vercel neumí require() ESM balíčku.
+      - name: Serverový kód se načte i bez require(esm)
+        run: node --no-experimental-require-module --input-type=module -e "await import('./api/plans.js'); await import('./middleware.js')"
+
+      - name: Přihlášení k Vercelu přes OIDC
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: team_0gUOIU9jeB7BqnoovecakBNa
+
+      - run: npm install --global vercel@latest
+
+      - name: Nasazení na produkci
+        run: vercel deploy --prod --yes
+
+      - name: Produkce je po nasazení pořád za přihlášením
+        run: |
+          check() {
+            got=$(curl -s -o /dev/null -w '%{http_code}' -H "$3" "https://planovna.vercel.app$1")
+            echo "$1 -> $got (čekáno $2)"
+            test "$got" = "$2"
+          }
+          check /plans.json 401 'Accept: application/json'
+          check /api/plans 401 'Accept: application/json'
+          check / 302 'Accept: text/html'
+          check /login.html 200 'Accept: text/html'
