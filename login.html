@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Přihlášení · Plánovna</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/school.css">
+<style>
+#login {max-width:29rem;margin:clamp(1rem,6vh,5rem) auto}
+#login h1 {font-size:clamp(1.65rem,5vw,2.1rem);letter-spacing:-.04em;margin:0 0 .5rem}
+#login .lead {color:var(--muted);margin:0 0 1.5rem}
+#login .login-actions {display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin-top:.5rem}
+#login .login-error {color:#ffd2aa}
+#login .login-note {color:var(--accent)}
+#login .login-error:empty,#login .login-note:empty {display:none}
+#login #reset {background:none;border:0;padding:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer}
+#login #reset:hover {background:none;color:var(--ink)}
+.mast .product {border-left:0;padding-left:0}
+</style></head>
+<body class="directory visitor"><div class="mast"><div class="mast-inner"><span class="product">Plánovna</span></div></div>
+<main><section id="view">
+  <form id="login" class="panel" method="post" aria-labelledby="login-title" hidden>
+    <h1 id="login-title">Přihlášení</h1>
+    <p class="lead">Plánovna je neveřejná. Přihlaste se účtem, který vám založil správce.</p>
+    <label>E-mail<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+    <label>Heslo<input type="password" name="password" autocomplete="current-password" maxlength="128" required></label>
+    <p role="alert" class="login-error"></p>
+    <p role="status" class="login-note"></p>
+    <div class="login-actions"><button type="submit">Přihlásit se</button><button type="button" id="reset">Zapomenuté heslo</button></div>
+  </form>
+  <noscript><section class="panel"><h1>Přihlášení</h1><p>Pro přihlášení do Plánovny je potřeba zapnutý JavaScript.</p></section></noscript>
+</section></main>
+<script type="module" src="/auth/login.js"></script></body></html>

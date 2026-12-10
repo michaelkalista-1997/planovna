@@ -1,0 +1,13 @@
+{
+  "name": "planovna",
+  "private": true,
+  "type": "module",
+  "description": "Plánovna – statická aplikace; závislosti slouží jen přihlašovací bráně na Vercelu (middleware.js).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.12.2",
+    "jose": "^6.3.1"
+  }
+}

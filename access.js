@@ -19,7 +19,7 @@ async function requestApi(path,options={}) {
 
 async function readPublishedPlans() {
   if (!externalSite) return {records:await requestApi("plans"),copy:false};
-  const response=await fetch(pagesSnapshot || "plans.json",{cache:"no-cache",credentials:"omit"});
+  const response=await fetch(pagesSnapshot || "plans.json",{cache:"no-cache",credentials:"same-origin"});
   if (!response.ok) throw new Error("Soubor plans.json s publikovanými plány se nepodařilo načíst.");
   const records=await response.json();
   if (!Array.isArray(records)) throw new Error("Soubor plans.json nemá formát exportu Plánovny.");
@@ -28,7 +28,7 @@ async function readPublishedPlans() {
 
 function showAccessMode(copy) {
   const label=administrator ? "Správce" : "Pouze ke čtení";
-  document.querySelector(".local").textContent=copy ? label+" · kopie z GitHub Pages" : label;
+  document.querySelector(".local").textContent=copy ? label+(location.hostname.endsWith(".github.io") ? " · kopie z GitHub Pages" : " · publikovaná kopie") : label;
 }
 
 async function saveShared(program,plan) {
