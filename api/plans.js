@@ -1,12 +1,6 @@
-import {getApps,initializeApp,cert} from 'firebase-admin/app';
-import {getAuth} from 'firebase-admin/auth';
-import {getFirestore} from 'firebase-admin/firestore';
+import {services,isAdmin} from '../auth/server.js';
 import {allowedTeacher} from '../auth/policy.js';
 import {validateRecord} from '../auth/plans.js';
-function services() {
-  const app=getApps()[0]||initializeApp({credential:cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),projectId:'planovna-a6290'});
-  return {auth:getAuth(app),db:getFirestore(app)};
-}
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   const reply=(status,data)=>res.status(status).json(data);
@@ -23,9 +17,9 @@ export default async function handler(req,res) {
     if(!profile.exists||profile.data().active!==true)return reply(403,{error:'Správce musí aktivovat učitelský účet.'});
     if(req.method==='GET') {
       const docs=await db.collection('plans').get();
-      return reply(200,{uid:user.uid,records:docs.docs.map(d=>{
+      return reply(200,{uid:user.uid,role:isAdmin(profile.data())?"admin":"teacher",records:docs.docs.map(d=>{
         const data=d.data();
-        return {...validateRecord(data),canEdit:data.ownerUids?.includes(user.uid)===true};
+        return {...validateRecord(data),canEdit:isAdmin(profile.data())||data.ownerUids?.includes(user.uid)===true};
       })});
     }
     let input;
@@ -43,7 +37,7 @@ export async function writePlan(db,user,{program,plan,revision}) {
       const old=await tx.get(ref);
       if(!teacher.exists||teacher.data().active!==true)throw new Error('forbidden');
       if(old.exists) {
-        if(!old.data().ownerUids?.includes(user.uid))throw new Error('forbidden');
+        if(!isAdmin(teacher.data())&&!old.data().ownerUids?.includes(user.uid))throw new Error('forbidden');
         if(old.data().revision!==revision)throw new Error('conflict');
         tx.update(ref,{plan,revision:revision+1});
       } else {

@@ -246,3 +246,7 @@ Firebase CLI je připojené k projektu planovna-a6290. Pravidla firestore.rules 
 Ve Firebase Authentication při kontrole nebyly žádné účty. Všechny importované plány mají prázdné ownerUids. Soubor PRIRAZENI-UCITELU.csv obsahuje obor, ročník, předmět, ID, text schvalovatele a prázdný sloupec pro potvrzené e-maily učitelů. Až budou účty založené a adresy potvrzené, lze použít příkazy teacher a assign podle ADRIAN-NASAZENI-FIRESTORE.md. Neodvozovat adresy jen z příjmení.
 
 Vercel tímto krokem nebyl znovu nasazen ani nebyly nastavované jeho serverové přihlašovací údaje.
+
+## Správce a přiřazení ve webu
+
+Role správce se uchovává v serverovém dokumentu `teachers/<uid>` jako `role: "admin"` s `active: true`. Klient ji nemůže nastavit. Správce může upravit všechny plány a otevřít odkaz Přiřazení učitelů. Server `/api/teachers` ověřuje administrátorskou roli při každé změně. Přiřazení nahradí seznam vlastníků a aktivuje uvedené existující školní účty, jejichž ověření e-mailu se dál vyžaduje při přihlášení. Založení účtů zůstává ve Firebase konzoli. Změny přiřazení mají kontrolu souběžné editace.

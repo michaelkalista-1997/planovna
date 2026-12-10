@@ -5,6 +5,7 @@ const externalSite=Boolean(pagesSnapshot) || location.hostname.endsWith(".github
 const serverOrigin=externalSite ? window.PLANOVNA_API_ORIGIN || hostedOrigin : location.origin;
 const sharedPlans=new Map();
 let firebasePlans=false;
+let firebaseAdmin=false;
 const firebaseSite=location.hostname==="planovna.vercel.app" || location.hostname.endsWith(".vercel.app") || document.cookie.split(/;\s*/).some(item=>item.startsWith("planovna_session="));
 let administrator=false;
 let loaded=false;
@@ -26,7 +27,7 @@ async function readPublishedPlans() {
     const data=await response.json();
     if(!response.ok) throw new Error(data.error||"Databázi nelze načíst.");
     if(data.enabled!==false) {
-      firebasePlans=true;administrator=true;
+      firebasePlans=true;administrator=true;firebaseAdmin=data.role==="admin";
       return {records:await validate(data.records),copy:false};
     }
   }
@@ -39,7 +40,7 @@ async function readPublishedPlans() {
 }
 
 function showAccessMode(copy) {
-  const label=firebasePlans ? "Učitel · vlastní předměty k úpravě" : administrator ? "Správce" : "Pouze ke čtení";
+  const label=firebaseAdmin ? "Správce" : firebasePlans ? "Učitel · vlastní předměty k úpravě" : administrator ? "Správce" : "Pouze ke čtení";
   document.querySelector(".local").textContent=copy ? label+(location.hostname.endsWith(".github.io") ? " · kopie z GitHub Pages" : " · publikovaná kopie") : label;
 }
 
@@ -98,7 +99,7 @@ async function startAccess() {
     const {records,copy}=await readPublishedPlans();
     for (const record of records) sharedPlans.set(record.program+"/"+record.plan.id,record);
     if(entry) history.replaceState(null,"",location.pathname+location.hash);
-    if(firebasePlans){controls.textContent="Učitel · upravovat lze přiřazené předměty";document.body.classList.remove("visitor");showAccessMode(false);loaded=true;route();return;}
+    if(firebasePlans){controls.textContent=firebaseAdmin?"Správce · všechny plány":"Učitel · upravovat lze přiřazené předměty";if(firebaseAdmin){const link=document.createElement("a");link.href="#ucitele";link.textContent="Přiřazení učitelů";controls.append(" · ",link);}document.body.classList.remove("visitor");showAccessMode(false);loaded=true;route();return;}
     const link=document.createElement("a");
     if(administrator){
       link.textContent="Ukončit správu";link.href=publicSite;
