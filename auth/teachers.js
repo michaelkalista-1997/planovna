@@ -1,3 +1,4 @@
+import {subjectState,subjectPlanOptions,subjectAssignmentPayload} from './subject-table.js';
 const sessions = new WeakMap();
 const liveSessions = new Set();
 let posting = false;
@@ -143,6 +144,16 @@ export async function showTeachers(view, records, initialPlanKey) {
   teacherStatus.parentElement.classList.add('ta-status-filter');
   for (const [value, label] of [['all','Všichni učitelé'], ['missing-email','Chybí e-mail'], ['connected','Účet připojen'], ['unassigned','Bez předmětu'], ['not-invited','Pozvánka neodeslána'], ['failed','Pozvánka selhala']]) option(teacherStatus, value, label);
   teacherStatus.addEventListener('change', filter);
+  const subjectFilters = node('div', undefined, 'ta-subject-filters');
+  const subjectProgram = field(subjectFilters, 'Obor předmětu', {tag:'select'});
+  for (const [value, label] of [['all','Všechny obory'], ['it','IT'], ['kb','KB'], ['gym','GYM']]) option(subjectProgram, value, label);
+  const subjectGrade = field(subjectFilters, 'Ročník předmětu', {tag:'select'});
+  option(subjectGrade, 'all', 'Všechny ročníky');
+  for(let grade=1;grade<=4;grade++) option(subjectGrade, String(grade), `${grade}. ročník`);
+  const subjectStatus = field(subjectFilters, 'Stav předmětu', {tag:'select'});
+  for (const [value, label] of [['all','Všechny stavy'], ['missing-teacher','Chybí učitel'], ['missing-plan','Chybí karta'], ['waiting-account','Čeká na účet'], ['ready','Připraveno']]) option(subjectStatus, value, label);
+  for(const control of [subjectProgram,subjectGrade,subjectStatus]) control.addEventListener('change', filter);
+  toolbar.append(subjectFilters);
   toolbar.prepend(tabs);
   toolbar.append(reload);
   const content = node('div', undefined, 'ta-content');
@@ -183,13 +194,20 @@ export async function showTeachers(view, records, initialPlanKey) {
     for (const [name, element] of tabButtons) element.setAttribute('aria-pressed', String(name === key));
     search.parentElement.hidden = key === 'import';
     teacherStatus.parentElement.hidden = key !== 'teachers';
+    subjectFilters.hidden = key !== 'subjects';
     search.value = state.query[key] || '';
     search.placeholder = key === 'subjects' ? 'Předmět, třída nebo učitel…' : 'Jméno, e-mail nebo předmět…';
     filter();
   }
   function filter() {
     const query = fold(search.value.trim());
-    for (const item of searchable) if (item.tab === state.tab) item.element.hidden = !item.text.includes(query) || (item.tab === 'teachers' && teacherStatus.value !== 'all' && !item.statuses.includes(teacherStatus.value));
+    for (const item of searchable) if (item.tab === state.tab) {
+      const mismatchedSubject = item.tab === 'subjects' && (
+        subjectProgram.value !== 'all' && subjectProgram.value !== item.subject.program ||
+        subjectGrade.value !== 'all' && Number(subjectGrade.value) !== item.subject.grade ||
+        subjectStatus.value !== 'all' && !item.statuses.includes(subjectStatus.value));
+      item.element.hidden = !item.text.includes(query) || mismatchedSubject || (item.tab === 'teachers' && teacherStatus.value !== 'all' && !item.statuses.includes(teacherStatus.value));
+    }
     const items = searchable.filter(item => item.tab === state.tab);
     const count = items.filter(item => !item.element.hidden).length;
     const label = resultLabels.get(state.tab);
@@ -204,7 +222,10 @@ export async function showTeachers(view, records, initialPlanKey) {
   function focusCard(kind, id) {
     if (!active()) return;
     selectTab(kind);
-    search.value = ''; state.query[kind] = ''; filter();
+    search.value = ''; state.query[kind] = '';
+    if(kind === 'subjects'){subjectProgram.value='all';subjectGrade.value='all';subjectStatus.value='all';}
+    else teacherStatus.value='all';
+    filter();
     const card = (kind === 'subjects' ? subjectCards : teacherCards).get(id);
     if (card) { card.focus({preventScroll:true}); card.scrollIntoView({block:'start'}); }
   }
@@ -381,21 +402,90 @@ export async function showTeachers(view, records, initialPlanKey) {
     return shell.details;
   }
   function subjectCard(subject) {
-    const card = node('article', undefined, 'ta-card ta-subject-card'); card.tabIndex = -1;
-    subjectCards.set(subject.id, card);
-    const meta = node('div', undefined, 'ta-card-meta');
-    meta.append(node('span', String(subject.program).toUpperCase(), 'ta-badge ta-badge-good'), node('span', `${subject.grade}. ročník · ${subject.year || 'Bez školního roku'}`));
-    card.append(meta, node('h3', subject.name));
-    const details = node('p', [subject.code, ...(subject.classes || [])].filter(Boolean).join(' · ') || 'Třídy zatím nejsou doplněné', 'ta-hint');
+    const group = node('tbody', undefined, 'ta-subject-group'); group.tabIndex = -1;group.dataset.subjectId=subject.id;
+    subjectCards.set(subject.id, group);
+    const row = node('tr', undefined, 'ta-subject-row');
+    const detail = node('tr', undefined, 'ta-subject-detail'); detail.hidden = true;
+    detail.id = `ta-subject-detail-${++sequence}`;
+    const detailCell = node('td'); detailCell.colSpan = 7; detail.append(detailCell);
     const responsible = state.data.teachers.find(t => t.id === subject.responsibleTeacherId);
     const linked = state.data.plans.find(p => p.key === subject.planKey);
-    const facts = node('dl', undefined, 'ta-subject-facts');
-    for (const [label, value] of [['Odpovědný učitel', responsible?.name || 'Zatím nepřiřazen'], ['Karta plánu', linked?.name || (subject.planKey ? 'Karta není dostupná' : 'Přiřadíte později')]]) {
-      const item = node('div'); item.append(node('dt', label), node('dd', value)); facts.append(item);
+    const status = subjectState(subject,responsible);
+    const nameCell = node('th'); nameCell.scope = 'row';
+    const name = button(subject.name, () => {
+      if(root.querySelector('.ta-subject-group.ta-editing')){notify('Nejdřív uložte nebo zrušte rozpracované přiřazení.',true);return;}
+      detail.hidden = !detail.hidden;
+      name.setAttribute('aria-expanded', String(!detail.hidden));
+      if(!detail.hidden && !detailCell.firstChild){
+        const editor=subjectForm(subject);editor.open=true;
+        const content=node('div',undefined,'ta-subject-detail-content');content.append(editor);detailCell.append(content);
+        editor.addEventListener('input',()=>{detailCell.dataset.dirty='true';});
+      }
+    }, 'ta-row-link');
+    name.dataset.subjectDetails='';name.title=subject.name;
+    name.setAttribute('aria-expanded','false');name.setAttribute('aria-controls',detail.id);
+    nameCell.append(name,node('small',[subject.code,subject.year].filter(Boolean).join(' · '),'ta-subject-meta'));
+    const program = node('td');program.append(node('span',subject.program.toUpperCase(),`ta-badge ta-program-${subject.program}`));
+    const grade = node('td', `${subject.grade}.`);
+    const teacherCell = node('td'), planCell = node('td');
+    const teacherText = node('span', responsible?.name || 'Nepřiřazen', responsible ? '' : 'ta-table-muted');
+    let planText;
+    if(linked){
+      planText=node('a',linked.name,'ta-plan-link');planText.href=`#obor/${linked.program}/plan-${encodeURIComponent(linked.id)}`;planText.title=linked.name;
+    } else planText=node('span',subject.planKey?'Karta není dostupná':'Nepřiřazena','ta-table-muted');
+    teacherCell.append(teacherText);planCell.append(planText);
+    const stateCell = node('td');
+    const badge=node('span',status.label,`ta-subject-state ta-state-${status.key}`);stateCell.append(badge);
+    const actions = node('td'), actionsField=node('fieldset',undefined,'ta-row-actions');
+    const edit = button('Přiřazení',startEdit,'ta-button ta-secondary');
+    edit.setAttribute('aria-label',`Upravit přiřazení: ${subject.name} · ${subject.program.toUpperCase()} · ${subject.grade}. ročník`);
+    const save = button('Uložit', () => {
+      if(!teacherSelect.reportValidity()||!planSelect.reportValidity())return;
+      const selected=choices.find(p=>p.key===planSelect.value);
+      if(planSelect.value&&(!selected||selected.claimedBy)){planSelect.setCustomValidity('Vyberte odpovídající kartu, kterou nemá přiřazený jiný předmět.');planSelect.reportValidity();return;}
+      post(subjectAssignmentPayload(subject,teacherSelect.value,planSelect.value),{message:'Přiřazení bylo uloženo.',focus:()=>['subjects',subject.id]});
+    });
+    const cancel=button('Zrušit',cancelEdit,'ta-button ta-secondary');
+    save.hidden=true;cancel.hidden=true;save.disabled=true;
+    actionsField.append(edit,save,cancel);actions.append(actionsField);
+    let teacherSelect,planSelect,teacherFields,planFields,choices;
+    function updateDirty(){
+      const dirty=teacherSelect.value!==(subject.responsibleTeacherId||'')||planSelect.value!==(subject.planKey||'');
+      save.disabled=!dirty;badge.textContent=dirty?'Neuloženo':status.label;
+      badge.className=dirty?'ta-subject-state ta-state-dirty':`ta-subject-state ta-state-${status.key}`;
     }
-    card.append(details, facts, subjectForm(subject));
-    searchable.push({tab:'subjects', element:card, text:fold([subject.name, subject.program, subject.grade, subject.year, subject.code, ...(subject.classes || []), responsible?.name].join(' '))});
-    return card;
+    function startEdit(){
+      if(state.busy||state.stale||posting)return;
+      const other=root.querySelector('.ta-subject-group.ta-editing');
+      if(other&&other!==group){notify('Nejdřív uložte nebo zrušte aktuální přiřazení.',true);focusCard('subjects',other.dataset.subjectId);return;}
+      if(detailCell.dataset.dirty==='true'){notify('Nejdřív uložte rozpracované údaje předmětu v detailu.',true);return;}
+      detail.hidden=true;name.setAttribute('aria-expanded','false');
+      if(!teacherFields){
+        teacherFields=node('fieldset',undefined,'ta-inline-fields');planFields=node('fieldset',undefined,'ta-inline-fields');
+        teacherSelect=node('select');teacherSelect.setAttribute('aria-label',`Odpovědný učitel: ${subject.name} · ${subject.program.toUpperCase()} · ${subject.grade}. ročník`);
+        option(teacherSelect,'','Bez odpovědného učitele');
+        const candidates=new Set(subject.candidateTeacherIds||[]);
+        for(const t of [...state.data.teachers].sort((a,b)=>Number(candidates.has(b.id))-Number(candidates.has(a.id))||collator.compare(a.name,b.name)))option(teacherSelect,t.id,`${t.name}${candidates.has(t.id)?' · doporučeno':''}${!t.email?' · bez e-mailu':''}`,t.active===false&&t.id!==subject.responsibleTeacherId);
+        if(subject.responsibleTeacherId&&!state.data.teachers.some(t=>t.id===subject.responsibleTeacherId))option(teacherSelect,subject.responsibleTeacherId,'Aktuální učitel (kontakt není dostupný)');
+        planSelect=node('select');planSelect.setAttribute('aria-label',`Karta plánu: ${subject.name} · ${subject.program.toUpperCase()} · ${subject.grade}. ročník`);
+        option(planSelect,'','Bez propojené karty');choices=subjectPlanOptions(subject,state.data.subjects,state.data.plans);
+        for(const p of choices)option(planSelect,p.key,`${p.name}${p.claimedBy?' · již přiřazena: '+p.claimedBy:''}`,!!p.claimedBy);
+        if(subject.planKey&&!choices.some(p=>p.key===subject.planKey))option(planSelect,subject.planKey,'Aktuální karta neodpovídá předmětu',true);
+        teacherFields.append(teacherSelect);planFields.append(planSelect);teacherCell.append(teacherFields);planCell.append(planFields);
+        for(const control of [teacherSelect,planSelect])control.addEventListener('change',()=>{planSelect.setCustomValidity('');updateDirty();});
+      }
+      teacherSelect.value=subject.responsibleTeacherId||'';planSelect.value=subject.planKey||'';
+      teacherFields.hidden=false;planFields.hidden=false;teacherText.hidden=true;planText.hidden=true;
+      edit.hidden=true;save.hidden=false;cancel.hidden=false;group.classList.add('ta-editing');updateDirty();teacherSelect.focus();
+    }
+    function cancelEdit(){
+      teacherFields.hidden=true;planFields.hidden=true;teacherText.hidden=false;planText.hidden=false;
+      edit.hidden=false;save.hidden=true;cancel.hidden=true;group.classList.remove('ta-editing');
+      badge.textContent=status.label;badge.className=`ta-subject-state ta-state-${status.key}`;edit.focus();
+    }
+    row.append(nameCell,program,grade,teacherCell,planCell,stateCell,actions);group.append(row,detail);
+    searchable.push({tab:'subjects',element:group,subject,statuses:[!subject.responsibleTeacherId&&'missing-teacher',!subject.planKey&&'missing-plan',status.key].filter(Boolean),text:fold([subject.name,subject.program,subject.grade,subject.year,subject.code,...(subject.classes||[]),responsible?.name,linked?.name].join(' '))});
+    return group;
   }
   function listPanel(key, title, create) {
     const panel = node('section', undefined, 'ta-panel');
@@ -407,14 +497,14 @@ export async function showTeachers(view, records, initialPlanKey) {
     const grid = node('div', undefined, 'ta-card-grid');
     const empty = node('div', undefined, 'ta-empty'); empty.dataset.empty = '';
     empty.append(node('h3', 'Žádné odpovídající záznamy'), hint('Zkuste jiné hledání nebo přidejte nový záznam.'));
-    if (key === 'teachers') {
+    if (key === 'teachers' || key === 'subjects') {
       const wrapper = node('div', undefined, 'ta-table-scroll');
       wrapper.tabIndex = 0;
-      wrapper.setAttribute('role', 'region'); wrapper.setAttribute('aria-label', 'Stavová tabulka učitelů');
-      const table = node('table', undefined, 'ta-teacher-table');
-      table.append(node('caption', 'Kontakty, předměty, účty a pozvánky učitelů', 'ta-sr-only'));
+      wrapper.setAttribute('role', 'region'); wrapper.setAttribute('aria-label', key === 'teachers' ? 'Stavová tabulka učitelů' : 'Stavová tabulka předmětů');
+      const table = node('table', undefined, key === 'teachers' ? 'ta-teacher-table' : 'ta-subject-table');
+      table.append(node('caption', key === 'teachers' ? 'Kontakty, předměty, účty a pozvánky učitelů' : 'Předměty, obory, ročníky, odpovědní učitelé a propojené plány', 'ta-sr-only'));
       const head = node('thead'), row = node('tr');
-      for (const title of ['Učitel', 'Školní e-mail', 'Předměty', 'Účet', 'Pozvánka', 'Akce']) {
+      for (const title of (key === 'teachers' ? ['Učitel', 'Školní e-mail', 'Předměty', 'Účet', 'Pozvánka', 'Akce'] : ['Předmět', 'Obor', 'Ročník', 'Odpovědný učitel', 'Karta plánu', 'Stav', 'Akce'])) {
         const cell = node('th', title); cell.scope = 'col'; row.append(cell);
       }
       head.append(row); table.append(head); wrapper.append(table);
@@ -531,7 +621,7 @@ export async function showTeachers(view, records, initialPlanKey) {
         if (!active()) return;
         if (initialSubject) {
           focusCard('subjects', initialSubject.id);
-          subjectCards.get(initialSubject.id)?.querySelector('details')?.setAttribute('open', '');
+          subjectCards.get(initialSubject.id)?.querySelector('[data-subject-details]')?.click();
         } else if (prefill) {
           selectTab('subjects'); createSubject.open = true;
           createSubject.querySelector('input')?.focus();
