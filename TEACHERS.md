@@ -46,6 +46,10 @@ Příznaky `subject_catalog.flags.seminar` a `.mvop` se při prvním doplnění 
 
 ## Provoz a zabezpečení
 
+Přihlášený učitel začíná v přehledu **Moje předměty**: obsahuje jeho výuku dle `teachingTeacherIds` i předměty, za které odpovídá. Přepínač **Všechny plány** zpřístupní veřejný katalog bez odhlášení. Rozšíření přehledu nemění oprávnění. Editovat lze pouze plán s jediným serverově přiřazeným vlastníkem (garantem), případně všechny plány s aktivní rolí správce. Samotná výuka, klientský filtr ani pozměněná data požadavku právo k editaci nepřidají.
+
+Založení plánu přes web i schválení nového návrhu AI atomicky vytvoří kartu, evidenci předmětu a jedinečné propojení. Garantem a vyučujícím se stává zakladatel, u návrhu AI jeho autor, i když návrh schválí správce. Účet musí být aktivní a propojený s kontaktem učitele. Při chybě či konfliktu nevznikne částečná karta. Existující role a veřejný přístup se nemění.
+
 `GET/POST /api/teachers` vyžaduje aktivní profil správce ve `teachers/<uid>`. Server kontroluje přesný původ POST, JSON, uzavřené schéma, revizi a oprávnění znovu uvnitř transakcí. Firestore klientům dál zakazuje přímé čtení i zápis. E-mail a účet lze spojit nejvýše s jedním kontaktem. E-mail již připojeného účtu nelze v evidenci přepsat.
 
 Kolekce `teacher_directory` obsahuje kontakty, `subject_catalog` odpovědnost a propojení na karty, `teacher_email_keys`, `teacher_uid_links` a `subject_plan_links` zajišťují jedinečnost. `registry_history` zaznamenává administrátorské operace. Autorizační `teachers/<uid>` zůstává oddělený od kontaktu. `plans.ownerUids` je odvozené přiřazení s nejvýše jedním vlastníkem; neměňte jej přímo starým CLI, protože by se evidence rozešla s oprávněními.

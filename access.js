@@ -6,6 +6,16 @@ const serverOrigin=externalSite ? window.PLANOVNA_API_ORIGIN || hostedOrigin : l
 const sharedPlans=new Map();
 let firebasePlans=false;
 let firebaseAdmin=false;
+let teacherScope='mine';
+const teacherAccount=()=>firebasePlans&&administrator&&!firebaseAdmin;
+function visibleToTeacher(record){return !teacherAccount()||teacherScope==='all'||record?.isTaught===true||record?.isGuarantor===true;}
+function renderTeacherScope(){
+ let bar=document.querySelector('#teacher-scope');
+ if(!teacherAccount()){bar?.remove();return;}
+ if(!bar){bar=document.createElement('section');bar.id='teacher-scope';bar.className='teacher-scope';bar.setAttribute('aria-label','Rozsah přehledu předmětů');nav.before(bar);}
+ bar.innerHTML='<div><strong>'+ (teacherScope==='mine'?'Moje předměty':'Všechny veřejné plány')+'</strong><p>'+(teacherScope==='mine'?'Předměty, které vyučujete nebo garantujete. Upravovat můžete pouze jako garant.':'Ostatní předměty jsou pouze ke čtení. Úpravy jsou dostupné jen garantovi a správci.')+'</p></div><div class="scope-buttons" role="group" aria-label="Zobrazené předměty"><button type="button" data-scope="mine" aria-pressed="'+(teacherScope==='mine')+'">Moje předměty</button><button type="button" data-scope="all" aria-pressed="'+(teacherScope==='all')+'">Všechny plány</button></div>';
+ for(const button of bar.querySelectorAll('button'))button.onclick=()=>{teacherScope=button.dataset.scope;query='';subjectKind='all';route();};
+}
 const firebaseSite=location.hostname==="planovna.vercel.app" || location.hostname.endsWith(".vercel.app") || document.cookie.split(/;\s*/).some(item=>item.startsWith("planovna_session="));
 let administrator=false;
 let loaded=false;
@@ -41,7 +51,7 @@ async function readPublishedPlans() {
 }
 
 function showAccessMode(copy) {
-  const label=firebaseAdmin ? "Správce" : firebasePlans ? (administrator?"Učitel · vlastní předměty k úpravě":"Pouze ke čtení") : administrator ? "Správce" : "Pouze ke čtení";
+  const label=firebaseAdmin ? "Správce" : firebasePlans ? (administrator?"Učitel · úpravy pouze jako garant":"Pouze ke čtení") : administrator ? "Správce" : "Pouze ke čtení";
   document.querySelector(".local").textContent=copy ? label+(location.hostname.endsWith(".github.io") ? " · kopie z GitHub Pages" : " · publikovaná kopie") : label;
 }
 
@@ -53,7 +63,7 @@ async function saveShared(program,plan) {
     const result=await response.json();if(!response.ok)throw new Error(result.error);return result;
   })() : await requestApi("plans",{method:"PUT",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({program,plan,revision})});
-  sharedPlans.set(key,{...sharedPlans.get(key),program,plan:structuredClone(plan),revision:result.revision,canEdit:true});
+  sharedPlans.set(key,{...sharedPlans.get(key),program,plan:structuredClone(plan),revision:result.revision,canEdit:true,...(teacherAccount()?{isGuarantor:true}: {})});
 }
 
 function showPasswordLogin() {
@@ -106,7 +116,7 @@ async function startAccess() {
       const summary=document.createElement("summary");summary.textContent=firebaseAdmin?"Správce":"Učitelský účet";
       const links=document.createElement("div");links.className="account-links";
       const label=document.createElement("span");label.className="account-role";
-      label.textContent=firebaseAdmin?"Správa všech plánů":"Úpravy přiřazených předmětů";
+      label.textContent=firebaseAdmin?"Správa všech plánů":"Úpravy pouze jako garant předmětu";
       links.append(label);
       for(const [href,text] of [["#navrhy","Návrhy AI"],["#mcp","Připojení AI"],
         ...(firebaseAdmin?[["#ucitele","Učitelé a předměty"]]:[])]){
@@ -155,7 +165,7 @@ function reader(plan) {
     return '<section class="panel"><div class="kicker">'+(index+1)+'. POLOLETÍ'+(rows.length?' · '+sum(rows,"hours")+' h':'')+'</div>'+
       (heading?'<h2>'+text(heading)+'</h2>':'')+(blocks || '<p>Témata k doplnění.</p>')+'</section>';
   }).join("");
-  view.innerHTML='<a class="back" href="'+programPath("rocnik-"+plan.grade)+'">‹ &nbsp; '+plan.grade+'. ročník</a><h1>'+text(plan.name)+'</h1><p>'+text(plan.summary)+'</p>'+
+  view.innerHTML='<a class="back" href="'+programPath("rocnik-"+plan.grade)+'">‹ &nbsp; '+plan.grade+'. ročník</a><div class="heading"><div><h1>'+text(plan.name)+'</h1><p>'+text(plan.summary)+'</p></div><span class="readonly-label">Pouze ke čtení</span></div>'+
     planDetailLayout('<section class="panel"><dl class="facts">'+detail.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+text(value)+'</dd></div>').join("")+'</dl>'+
     (plan.link?'<p><b>Návaznost</b> · '+text(plan.link)+'</p>':'')+
     (!plan.custom&&plan.grade===4?'<p>Plánovací předpoklad maturitního ročníku je 30 týdnů (17 + 13).</p>':'')+'</section>'+haxagonPanel(programId,plan)+terms);

@@ -145,5 +145,5 @@ function customEditor(existing, initialGrade) {
     finally {submit.disabled=false;}
   };
   collect();
-  status.textContent=existing?"Uložením zpřístupníte tuto verzi návštěvníkům.":"Vyplňte předmět a alespoň jedno téma s hodinami v každém pololetí.";
+  status.textContent=existing?"Uložením zpřístupníte tuto verzi návštěvníkům.":"Vyplňte předmět a alespoň jedno téma s hodinami v každém pololetí. Uložením se stanete garantem i vyučujícím nového předmětu.";
 }

@@ -697,6 +697,24 @@ test('card synchronization creates a valid empty linked plan with one actual own
  assert.equal(plan.plan.name,'VOPM – Testovací oblast');assert.deepEqual(saved.flags,{seminar:false,mvop:true});
  const before=copy(plan);assert.equal((await synchronizeSubjectCards(f.db,admin)).createdPlans,0);assert.deepEqual(f.data.get('plans/'+saved.planKey),before);
 });
+
+for(const program of ['it','kb','gym'])test(program+' creation registers the creator as sole guarantor and teacher in the same transaction',async()=>{
+ const f=fixture([account('alice','registry-a@ssps.cz')]),teacher=await addTeacher(f);
+ const plan={custom:true,id:'u'+randomUUID(),grade:2,name:'Nový předmět',code:'TEST',type:'work',summary:'',link:'',year:'2026/2027',date:'',approval:'',terms:['',''],rows:[]};
+ await writePlan(f.db,{uid:'alice'},{program,plan,revision:0,ownerUids:['other']});
+ const key=program+'_'+plan.id,saved=f.data.get('plans/'+key),subject=f.data.get('subject_catalog/'+saved.subjectId);
+ assert.deepEqual(saved.ownerUids,['alice']);assert.equal(saved.responsibleTeacherId,teacher.id);
+ assert.equal(subject.responsibleTeacherId,teacher.id);assert.deepEqual(subject.teachingTeacherIds,[teacher.id]);assert.equal(subject.planKey,key);
+ assert.equal(f.data.get('subject_plan_links/'+key).subjectId,saved.subjectId);
+ assert(canWork(f.data.get('teachers/alice'),'alice',saved));assert(!canWork({active:true},'other',saved));
+ const before=copy(f.data);const next={...plan,id:'u'+randomUUID()};f.data.get('teachers/alice').directoryId='missing';
+ await assert.rejects(writePlan(f.db,{uid:'alice'},{program,plan:next,revision:0}),/unlinked-teacher/);
+ assert.equal(records(f,'plans').length,1);assert.equal(records(f,'subject_catalog').length,1);
+ f.data.set('teachers/alice',before.get('teachers/alice'));
+ const collision={...plan,id:'u'+randomUUID()};f.data.set('subject_plan_links/'+program+'_'+collision.id,{subjectId:'reserved'});
+ await assert.rejects(writePlan(f.db,{uid:'alice'},{program,plan:collision,revision:0}),/conflict/);
+ assert.equal(records(f,'plans').length,1);assert.equal(records(f,'subject_catalog').length,1);
+});
 test('card synchronization materializes virtual plans without losing contents and resolves a linked guarantor',async()=>{
  const f=fixture([account('alice','registry-a@ssps.cz')]),teacher=await addTeacher(f),key=seedPlan(f,'it',0,['alice']);
  const before=copy(f.data.get('plans/'+key));const result=await synchronizeSubjectCards(f.db,admin);

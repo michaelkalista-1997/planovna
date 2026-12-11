@@ -1,6 +1,8 @@
 import {randomUUID} from 'node:crypto';
 import {validateRecord} from './plans.js';
 import {isAdmin} from './server.js';
+import {isGuarantor} from './plan-membership.js';
+import {preparePlanRegistration} from './plan-registration.js';
 
 export class DraftError extends Error {
  constructor(message,status=422){super(message);this.status=status;}
@@ -9,7 +11,7 @@ const programs=new Set(['it','kb','gym']);
 const planKeys=new Set(['id','custom','allowEmptyTerms','grade','name','code','type','summary','link','year','date','approval','weekly','terms','rows','skillRevision','contentRevision']);
 const rowKeys=new Set(['term','title','hours','study','activity','skill','courseIds']);
 const conflict=()=>new DraftError('Plán, návrh nebo jeho přiřazení se mezitím změnily. Obnovte přehled.',409);
-export function canWork(profile,uid,record){return profile?.active===true&&(isAdmin(profile)||record?.ownerUids?.includes(uid)===true);}
+export function canWork(profile,uid,record){return profile?.active===true&&(isAdmin(profile)||isGuarantor(record,uid));}
 function permittedDraft(profile,uid,draft,record){
  return profile?.active===true&&(isAdmin(profile)||(draft.baseRevision===0?draft.authorUid===uid:canWork(profile,uid,record)));
 }
@@ -38,7 +40,7 @@ export async function work(db,user){
  if(profile?.active!==true)throw new DraftError('Učitelský účet není aktivní.',403);
  const planQuery=isAdmin(profile)?db.collection('plans'):db.collection('plans').where('ownerUids','array-contains',user.uid);
  const [planDocs,draftDocs]=await Promise.all([planQuery.get(),db.collection('plan_drafts').where('status','==','pending').get()]);
- const plans=planDocs.docs.map(d=>d.data());
+ const plans=planDocs.docs.map(d=>d.data()).filter(r=>canWork(profile,user.uid,r));
  const planMap=new Map(plans.map(r=>[r.program+'_'+r.plan.id,r]));
  const drafts=draftDocs.docs.map(doc=>({id:doc.id,...doc.data()}))
   .filter(d=>permittedDraft(profile,user.uid,d,planMap.get(d.program+'_'+d.plan.id)))
@@ -92,8 +94,14 @@ export async function reviewDraft(db,user,args){
   if((current?.revision??0)!==draft.baseRevision)throw conflict();
   const plan=checkedPlan(args.plan??draft.plan,draft.program,draft.plan.id);
   if(args.plan?.id!==undefined&&args.plan.id!==draft.plan.id)throw new DraftError('Identifikátor předmětu nelze změnit.');
-  const record={program:draft.program,plan,revision:draft.baseRevision+1,ownerUids:current?.ownerUids??[draft.authorUid]};
-  if(current)tx.update(planRef,{plan,revision:record.revision});else tx.create(planRef,record);
+  let registration;
+  if(!current){
+   const authorProfile=draft.authorUid===user.uid?profile:(await tx.get(db.doc('teachers/'+draft.authorUid))).data();
+   try{registration=await preparePlanRegistration(db,tx,draft.authorUid,authorProfile,draft.program,plan);}
+   catch(e){throw new DraftError(e.message==='conflict'?'Předmět již existuje. Obnovte přehled.':'Autor návrhu musí mít aktivní účet propojený s evidencí učitelů.',e.message==='conflict'?409:403);}
+  }
+  const record={program:draft.program,plan,revision:draft.baseRevision+1,...(registration?registration.metadata:{ownerUids:current.ownerUids})};
+  if(current)tx.update(planRef,{plan,revision:record.revision});else {tx.create(planRef,record);registration.commit();}
   tx.create(history,{draftId:args.id,authorUid:draft.authorUid,reviewerUid:user.uid,approvedAt:stamp.reviewedAt,previous:current??null,approved:record});
   tx.update(ref,{...stamp,status:'approved',plan});
   return {approved:true,revision:record.revision};

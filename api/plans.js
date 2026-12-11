@@ -2,6 +2,8 @@ import {subjectInfoForPlan} from '../auth/registry-server.js';
 import {services,isAdmin} from '../auth/server.js';
 import {allowedTeacher} from '../auth/policy.js';
 import {validateRecord} from '../auth/plans.js';
+import {isGuarantor,planMembership} from '../auth/plan-membership.js';
+import {preparePlanRegistration} from '../auth/plan-registration.js';
 export function createPlansHandler(getServices=services) {
   return async function handler(req,res) {
     res.setHeader('Cache-Control','no-store');
@@ -25,7 +27,8 @@ export function createPlansHandler(getServices=services) {
         return reply(200,{...(active?{uid:user.uid}:{}),role:admin?'admin':active?'teacher':'visitor',records:docs.docs.map(d=>{
           const data=d.data(),record=validateRecord(data);
           return {program:record.program,plan:record.plan,revision:record.revision,subjectInfo:subjectInfoForPlan(data,subjects,teachers,admin),
-            ...(admin?{ownerUids:data.ownerUids||[]}:{}),canEdit:active&&(admin||data.ownerUids?.includes(user.uid)===true)};
+            ...(active&&!admin?planMembership(data,subjects.get(data.subjectId),teachers,user.uid):{}),
+            ...(admin?{ownerUids:data.ownerUids||[]}:{}),canEdit:active&&(admin||isGuarantor(data,user.uid))};
         })});
       }
       if(!user)return reply(401,{error:'Přihlaste se ověřeným školním účtem.'});
@@ -35,7 +38,7 @@ export function createPlansHandler(getServices=services) {
       const {program,plan,revision}=input;
       const result=await writePlan(db,user,input);
       return reply(200,result);
-    }catch(e){return reply(e.message==='forbidden'?403:e.message==='conflict'?409:503,{error:e.message==='forbidden'?'Tento předmět nemáte přiřazený.':e.message==='conflict'?'Plán se mezitím změnil. Obnovte stránku.':'Databáze nyní není dostupná.'});}
+    }catch(e){return reply(e.message==='forbidden'||e.message==='unlinked-teacher'?403:e.message==='conflict'?409:503,{error:e.message==='forbidden'?'Tento předmět může upravit pouze garant nebo správce.':e.message==='unlinked-teacher'?'Správce musí nejprve propojit váš účet s evidencí učitelů.':e.message==='conflict'?'Plán se mezitím změnil. Obnovte stránku.':'Databáze nyní není dostupná.'});}
   }
 }
 export default createPlansHandler();
@@ -47,12 +50,14 @@ export async function writePlan(db,user,{program,plan,revision}) {
       const old=await tx.get(ref);
       if(!teacher.exists||teacher.data().active!==true)throw new Error('forbidden');
       if(old.exists) {
-        if(!isAdmin(teacher.data())&&!old.data().ownerUids?.includes(user.uid))throw new Error('forbidden');
+        if(!isAdmin(teacher.data())&&!isGuarantor(old.data(),user.uid))throw new Error('forbidden');
         if(old.data().revision!==revision)throw new Error('conflict');
         tx.update(ref,{plan,revision:revision+1});
       } else {
         if(revision!==0||plan.custom!==true)throw new Error('conflict');
-        tx.create(ref,{program,plan,revision:1,ownerUids:[user.uid]});
+        const registration=await preparePlanRegistration(db,tx,user.uid,teacher.data(),program,plan);
+        tx.create(ref,{program,plan,revision:1,...registration.metadata});
+        registration.commit();
       }
       return {revision:revision+1};
   });

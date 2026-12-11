@@ -28,15 +28,16 @@ function readPlan(program,original) {
 let plans = [];
 function plansFor(program) {
   if (!programs[program]) return [];
+  if(firebasePlans)return Array.from(sharedPlans.values()).filter(record=>record.program===program&&visibleToTeacher(record)).map(record=>normalizePlanSkills(program,structuredClone(record.plan)));
   const records=programs[program].plans.map(original => readPlan(program,original)).concat(customPlans(program));
-  return records.map(plan=>normalizePlanSkills(program,plan));
+  return records.filter(plan=>visibleToTeacher(sharedPlans.get(program+'/'+plan.id))).map(plan=>normalizePlanSkills(program,plan));
 }
 function directory(){
-  const counts=Object.fromEntries(Object.entries(programs).map(([id,program])=>[id,program.plans.length+customPlans(id).length]));
+  const counts=Object.fromEntries(Object.keys(programs).map(id=>[id,plansFor(id).length]));
   const symbols={it:"&lt;/&gt;",kb:"[#]",gym:"{x}"};
   const cards = Object.entries(programs).map(([id, program]) => {
     const count=counts[id];
-    return '<a class="program-card '+id+'" href="#obor/'+id+'"><div class="program-id"><span class="glyph" aria-hidden="true">'+symbols[id]+'</span><span class="program-code">'+id.toUpperCase()+'</span></div><h3>'+program.name+'</h3><div class="program-foot"><span>'+(count ? count+(count===1?' tematický plán':count<5?' tematické plány':' tematických plánů') : 'Plány připravujeme')+'</span><span class="card-action">'+(count?'Otevřít plány':'Detail oboru')+' <span aria-hidden="true">↗</span></span></div></a>';
+    return '<a class="program-card '+id+'" href="#obor/'+id+'"><div class="program-id"><span class="glyph" aria-hidden="true">'+symbols[id]+'</span><span class="program-code">'+id.toUpperCase()+'</span></div><h3>'+program.name+'</h3><div class="program-foot"><span>'+(count ? count+(count===1?' tematický plán':count<5?' tematické plány':' tematických plánů') : (teacherAccount()&&teacherScope==='mine'?'Žádné moje předměty':'Plány připravujeme'))+'</span><span class="card-action">'+(count?'Otevřít plány':'Detail oboru')+' <span aria-hidden="true">↗</span></span></div></a>';
   }).join("");
   view.innerHTML = '<section class="terminal-window"><div class="terminal-bar"><span class="window-lights" aria-hidden="true"></span><span>smichovska:~/planovna</span></div><div class="terminal-body"><div class="terminal-copy"><h1>IT tematické plány <span>na Smíchovské střední</span></h1><p>'+Object.keys(counts).length+' obory <i>/</i> '+Object.values(counts).reduce((total,count)=>total+count,0)+' plánů</p></div><canvas class="terminal-art" aria-hidden="true"></canvas></div></section><section class="programs" id="obory-vzdelani"><div class="catalog"><h2>Vyberte obor vzdělání</h2><a class="new-plan" href="#novy">+ Nový plán</a></div><div class="program-grid">'+cards+'</div></section>';
   drawTerminal(view.querySelector(".terminal-art"));
@@ -44,11 +45,12 @@ function directory(){
 function emptyProgram(program){
   document.querySelector("#crumb").textContent="Přehled plánů";
   view.innerHTML='<div class="empty-program '+programId+'"><div class="program-code">'+programId.toUpperCase()+'</div><h1>'+program.name+'</h1><p>Založte první tematický plán pro tento obor.</p><a class="return-link" href="'+programPath('novy')+'">+ Nový plán</a></div>';
+  if(teacherAccount()&&teacherScope==='mine')view.querySelector('p').textContent='V tomto oboru zatím nevyučujete ani negarantujete žádný předmět. Můžete založit nový plán nebo přepnout na všechny veřejné plány.';
 }
 function navigation() {
   if (!plans.length) { nav.replaceChildren(); return; }
   const grades = [...new Set(plans.map(plan => plan.grade))].sort((first,second)=>first-second);
-  nav.innerHTML = '<a href="'+programPath()+'" class="'+(!grade?'active':'')+'">Všechny plány</a>' +
+  nav.innerHTML = '<a href="'+programPath()+'" class="'+(!grade?'active':'')+'">'+(teacherAccount()&&teacherScope==='mine'?'Všechny moje předměty':'Všechny plány')+'</a>' +
     grades.map(year => '<a href="'+programPath('rocnik-'+year)+'" class="'+(grade===year?'active':'')+'">'+year+'. ročník</a>').join("");
 }
 function metric(value,label,icon) { return '<div class="metric"><span>'+icon+'</span><div><b>'+value+'</b><small>'+label+'</small></div></div>'; }
@@ -86,7 +88,9 @@ function listCards(){
   cards.innerHTML=filtered.map(plan=>{
     const info=planSubject(plan);
     const badges=(info?.flags?.seminar?'<span class="course-kind course-kind-seminar">Seminář</span>':'')+(info?.flags?.mvop?'<span class="course-kind course-kind-mvop">MVOP</span>':'');
-    const responsible='<p class="card-responsible">Odpovědný učitel · '+escapeHTML(info?.responsibleTeacherName||'Zatím nepřiřazen')+'</p>';
+    const record=sharedPlans.get(programId+'/'+plan.id);
+    const role=teacherAccount()?'<p class="card-permission '+(record?.canEdit?'can-edit':'')+'">'+(record?.canEdit?'Garant · můžete upravovat':record?.isTaught?'Vyučujete · pouze ke čtení':'Veřejný plán · pouze ke čtení')+'</p>':'';
+    const responsible='<p class="card-responsible">Odpovědný učitel · '+escapeHTML(info?.responsibleTeacherName||'Zatím nepřiřazen')+'</p>'+role;
     const description=plan.summary || [plan.year,plan.approval].filter(Boolean).join(" · ");
     const hoursText=plan.rows.length ? "◷ &nbsp;"+planned(plan)+" h"+(plan.type==="net"?" + "+sum(plan.rows,"study")+" h sam.":"") : "Témata k doplnění";
     return '<a class="card'+(plan.rows.length?'':' is-placeholder')+'" href="'+programPath("plan-"+plan.id)+'"><div class="cover"><canvas aria-hidden="true"></canvas><span>'+escapeHTML(plan.code)+'</span></div><div class="cardbody"><small>'+plan.grade+'. ROČNÍK</small><h3>'+escapeHTML(plan.name)+'</h3><div class="course-kinds">'+badges+'</div><p>'+escapeHTML(description)+'</p>'+responsible+'<footer><span>'+hoursText+'</span><span class="card-open" aria-hidden="true">↗</span></footer></div></a>';
@@ -167,6 +171,7 @@ function editor(plan){
 }
 function route(){
   if(!loaded) return;
+  renderTeacherScope();
   let hash=location.hash.slice(1);
   if(firebasePlans && (hash==="navrhy"||/^navrhy-[a-f0-9-]{36}$/.test(hash))){import("./auth/drafts.js").then(m=>m.showDrafts(view));return;}
   if(firebasePlans && hash==="mcp"){import("./auth/connections.js").then(m=>m.showConnections(view));return;}
