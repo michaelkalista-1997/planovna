@@ -112,6 +112,8 @@ async function startAccess() {
         ...(firebaseAdmin?[["#ucitele","Přiřazení učitelů"]]:[])]){
         const link=document.createElement("a");link.href=href;link.textContent=text;links.append(link);
       }
+      const logout=document.querySelector(".mast nav #logout");
+      if(logout) links.append(logout);
       menu.append(summary,links);controls.replaceChildren(menu);
       document.body.classList.remove("visitor");showAccessMode(false);loaded=true;route();return;
     }
