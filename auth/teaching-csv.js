@@ -114,12 +114,13 @@ export function parseTeachingCsv(csv, {year = '2026/2027'} = {}) {
       const key = 's_' + hash(JSON.stringify([year, program, grade, clean(code).toLowerCase(), teacherName(name)]));
       let subject = subjects.get(key);
       if (!subject) {
-        subject = {key, name, code, program, grade, year, classes: new Set(), candidateTeacherKeys: new Set(), main: new Set(), missingMain: false};
+        subject = {key, name, code, program, grade, year, classes: new Set(), candidateTeacherKeys: new Set(), teachingTeacherKeys: new Set(), main: new Set(), missingMain: false};
         subjects.set(key, subject);
       } else warnings.push(`Řádek ${rowNumber}: opakovaný předmět ${key}; třídy a kandidáti byli sloučeni.`);
       for (const value of classSet) subject.classes.add(value);
       // A main teacher may legitimately be absent from the direct-hours list.
       for (const teacher of [...candidates, ...main]) subject.candidateTeacherKeys.add(teacher);
+      for (const teacher of candidates) subject.teachingTeacherKeys.add(teacher);
       for (const teacher of main) subject.main.add(teacher);
       if (main.length !== 1) subject.missingMain = true;
     }
@@ -127,7 +128,7 @@ export function parseTeachingCsv(csv, {year = '2026/2027'} = {}) {
   const output = [...subjects.values()].map(({main, missingMain, ...subject}) => {
     const responsibleTeacherKey = !missingMain && main.size === 1 ? [...main][0] : null;
     if (responsibleTeacherKey === null) warnings.push(`Předmět ${subject.key} (${subject.program}, ${subject.grade}. ročník): nejednoznačný nebo chybějící hlavní učitel (${main.size} kandidátů); odpovědnost nebyla přiřazena.`);
-    return {...subject, classes: [...subject.classes].sort(compare), candidateTeacherKeys: [...subject.candidateTeacherKeys].sort(compare), responsibleTeacherKey};
+    return {...subject, classes: [...subject.classes].sort(compare), candidateTeacherKeys: [...subject.candidateTeacherKeys].sort(compare), teachingTeacherKeys: [...subject.teachingTeacherKeys].sort(compare), responsibleTeacherKey};
   }).sort((a, b) => compare(a.key, b.key));
   return {teachers: [...teachers.values()].sort((a, b) => compare(a.key, b.key)), subjects: output, warnings};
 }

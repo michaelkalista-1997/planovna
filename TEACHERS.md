@@ -13,6 +13,16 @@ Odpovědnost platí pro celý předmět v daném oboru, ročníku a školním ro
 
 Změna garanta transakčně nahradí vlastníka karty. Původní učitel ztratí právo ukládat a navrhovat či schvalovat změny přes MCP. Správce nadále pracuje se všemi plány. Rozpracovaný návrh nepřepisuje zveřejněný plán a dál vyžaduje schválení ve webu.
 
+## Výuka a odpovědnost
+
+V detailu učitele jsou oddělené seznamy **Vyučuje dle rozpisu** a **Odpovídá za předměty**. Čísla ve sloupci **Výuka / garance** mají stejné pořadí. V detailu předmětu je seznam všech evidovaných vyučujících a samostatně jeho garant. Odkazy umožňují přejít mezi učitelem a předmětem.
+
+Vazba `subject_catalog.teachingTeacherIds` vzniká pouze ze sloupce „Učitelé a přímé vyučovací hodiny týdně“. Samotné uvedení v „Hlavní učitel“ ani změna garanta tuto vazbu nevytvářejí. U záznamů bez odpovídajícího rozpisu je vazba neznámá (`null`) a rozhraní ji nepředstírá. Seznam neuděluje oprávnění k úpravám, ta dál určuje jediný odpovědný učitel.
+
+Zdrojový rozpis některé třídy a obory sdružuje do jednoho řádku, ale neříká, který z uvedených učitelů učí kterou třídu. Rozhraní proto uvádí seznam dle společného rozpisu s tímto omezením. Neodvozuje konkrétní rozdělení učitelů mezi třídami a obory.
+
+`backfillTeachingAssignments` doplní chybějící vazby do stávajících předmětů podle jednoznačné kombinace oboru, ročníku, školního roku a kódu. Nemění jména, garanty, karty, vlastníky plánů ani přístupové profily. Opakování již doplněné vazby nepřepisuje. Import nových předmětů vazby rovnou obsahuje a pozdější uložení předmětu je zachovává.
+
 ## Import CSV
 
 Část **Import CSV** nejprve zobrazí náhled; zápis vyžaduje samostatné potvrzení. Import nic nerozesílá a nezakládá přihlašovací účty. Soubor ani seznam kontaktů se neukládají do veřejného repozitáře.

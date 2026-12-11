@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {
   RegistryError, listRegistry, saveTeacher, saveSubject, inviteTeacher,
-  previewTeachingImport, importTeachingCsv
+  previewTeachingImport, importTeachingCsv, backfillTeachingAssignments
 } from './registry-server.js';
 import {writePlan} from '../api/plans.js';
 import {canWork} from './drafts-server.js';
@@ -655,4 +655,33 @@ test('CSV import accepts exactly 450 transaction writes and rejects larger impor
     }
     assert.equal(f.calls.length, 0);
   }
+});
+
+
+test('backfill adds real teaching links, preserves guarantors and never changes owners or activates accounts',async()=>{
+ const f=fixture(),key=seedPlan(f);
+ const args={csv:teachingCsv(),year:schoolYear};
+ await importTeachingCsv(f.db,admin,args);
+ const stored=records(f,'subject_catalog')[0],ref='subject_catalog/'+stored.id;
+ const teaching=[...stored.teachingTeacherIds];assert.equal(teaching.length,2);
+ const old=f.data.get(ref);delete old.teachingTeacherIds;delete old.teachingSource;
+ const planBefore=copy(f.data.get('plans/'+key)),profilesBefore=records(f,'teachers');
+ const result=await backfillTeachingAssignments(f.db,admin,args);
+ assert.equal(result.updated,1);assert.deepEqual(f.data.get(ref).teachingTeacherIds,teaching);
+ assert.equal(f.data.get(ref).responsibleTeacherId,stored.responsibleTeacherId);
+ assert.deepEqual(f.data.get('plans/'+key),planBefore);assert.deepEqual(records(f,'teachers'),profilesBefore);
+ assert.equal((await backfillTeachingAssignments(f.db,admin,args)).updated,0);
+ const current=records(f,'subject_catalog')[0];
+ await saveSubject(f.db,admin,editSubject(current,{name:'Upravený název'}));
+ assert.deepEqual(f.data.get(ref).teachingTeacherIds,teaching);
+ const before=copy(f.data);f.data.set('teachers/admin',{active:true,role:'teacher'});
+ await assert.rejects(backfillTeachingAssignments(f.db,admin,args),status(403));
+ assert.deepEqual(f.data,new Map([...before].map(([k,v])=>[k,k==='teachers/admin'?{active:true,role:'teacher'}:v])));
+});
+test('teaching roster is server-owned; caller cannot grant edit permission through teaching metadata',async()=>{
+ const f=fixture(),key=seedPlan(f);await importTeachingCsv(f.db,admin,{csv:teachingCsv(),year:schoolYear});
+ const subject=records(f,'subject_catalog')[0],before=copy(f.data.get('plans/'+key));
+ await assert.rejects(saveSubject(f.db,admin,{...editSubject(subject),teachingTeacherIds:['admin']}),status(422));
+ assert.deepEqual(f.data.get('plans/'+key),before);
+ const listed=await listRegistry(f.db);assert.equal(listed.subjects[0].teachingTeacherIds.length,2);
 });

@@ -146,3 +146,12 @@ test('matching ignores malformed records and leaves input untouched', () => {
   assert.deepEqual(matchTeachingPlans(subjects, records), new Map([['s_1', 'it_0']]));
   assert.deepEqual({subjects, records}, before);
 });
+
+
+test('teaching links use only direct teaching roster, not a main teacher listed separately',()=>{
+ const parsed=parseTeachingCsv(csv([row({'Učitelé a přímé vyučovací hodiny týdně':'Boris Fiktivní (2)','Hlavní učitel':'Alena Testová'})]));
+ const names=new Map(parsed.teachers.map(t=>[t.key,t.name]));
+ assert.deepEqual(parsed.subjects[0].teachingTeacherKeys.map(k=>names.get(k)),['Boris Fiktivní']);
+ assert.equal(names.get(parsed.subjects[0].responsibleTeacherKey),'Alena Testová');
+ assert.equal(parsed.subjects[0].candidateTeacherKeys.length,2);
+});

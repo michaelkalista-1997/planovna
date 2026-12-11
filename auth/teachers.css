@@ -230,3 +230,18 @@ body:has(.teachers-admin) #view { padding-top: 16px; }
 }
 
 .teachers-admin .ta-subject-detail-content { position: sticky; left: 0; max-width: calc(100vw - 40px); }
+
+.teachers-admin .ta-teaching-relations { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
+.teachers-admin .ta-teaching-subjects { min-width: 0; }
+.teachers-admin .ta-teaching-relations .ta-row-subjects { max-height: 340px; overflow: auto; scrollbar-width: thin; }
+.teachers-admin .ta-subject-teaching { padding-bottom: 20px; margin-bottom: 8px; border-bottom: 1px solid var(--ta-line); }
+.teachers-admin .ta-subject-teaching h3 { font-size: 15px; margin-bottom: 12px; }
+.teachers-admin .ta-person-link { display: inline-block; margin: 0 6px 6px 0; padding: 6px 10px; font-size: 12px; background: #c1f98c0b; border: 1px solid #c1f98c30; color: var(--accent); }
+.teachers-admin .ta-person-link:hover { background: #c1f98c22; color: var(--ink); }
+.teachers-admin .ta-teaching-guarantor { font-size: 13px; margin-top: 12px; color: var(--muted); }
+@media (min-width: 701px) {
+  .teachers-admin .ta-teacher-detail-content { grid-template-columns: minmax(200px,.75fr) minmax(0,1.5fr); }
+}
+@media (max-width: 700px) {
+  .teachers-admin .ta-teaching-relations { grid-template-columns: minmax(0,1fr); gap: 18px; }
+}

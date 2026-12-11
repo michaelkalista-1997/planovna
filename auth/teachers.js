@@ -1,3 +1,4 @@
+import {subjectsTaughtBy,subjectTeachingTeachers} from './teaching-relations.js';
 import {subjectState,subjectPlanOptions,subjectAssignmentPayload} from './subject-table.js';
 const sessions = new WeakMap();
 const liveSessions = new Set();
@@ -142,7 +143,7 @@ export async function showTeachers(view, records, initialPlanKey) {
   search.parentElement.classList.add('ta-search');
   const teacherStatus = field(toolbar, 'Stav učitele', {tag:'select'});
   teacherStatus.parentElement.classList.add('ta-status-filter');
-  for (const [value, label] of [['all','Všichni učitelé'], ['missing-email','Chybí e-mail'], ['connected','Účet připojen'], ['unassigned','Bez předmětu'], ['not-invited','Pozvánka neodeslána'], ['failed','Pozvánka selhala']]) option(teacherStatus, value, label);
+  for (const [value, label] of [['all','Všichni učitelé'], ['missing-email','Chybí e-mail'], ['connected','Účet připojen'], ['unassigned','Bez garance'], ['not-invited','Pozvánka neodeslána'], ['failed','Pozvánka selhala']]) option(teacherStatus, value, label);
   teacherStatus.addEventListener('change', filter);
   const subjectFilters = node('div', undefined, 'ta-subject-filters');
   const subjectProgram = field(subjectFilters, 'Obor předmětu', {tag:'select'});
@@ -229,6 +230,16 @@ export async function showTeachers(view, records, initialPlanKey) {
     const card = (kind === 'subjects' ? subjectCards : teacherCards).get(id);
     if (card) { card.focus({preventScroll:true}); card.scrollIntoView({block:'start'}); }
   }
+  function openSubjectDetail(id){
+    focusCard('subjects',id);
+    const group=subjectCards.get(id);
+    if(group?.querySelector('.ta-subject-detail')?.hidden)group.querySelector('[data-subject-details]')?.click();
+  }
+  function openTeacherDetail(id){
+    focusCard('teachers',id);
+    const group=teacherCards.get(id);
+    if(group?.querySelector('.ta-teacher-detail')?.hidden)group.querySelector('th button')?.click();
+  }
   function validateYear(input) {
     const parts = input.value.trim().split('/');
     const valid = /^\d{4}\/\d{4}$/.test(input.value.trim()) && Number(parts[1]) === Number(parts[0]) + 1;
@@ -271,6 +282,7 @@ export async function showTeachers(view, records, initialPlanKey) {
   }
   function teacherCard(teacher) {
     const assigned = state.data.subjects.filter(s => s.responsibleTeacherId === teacher.id);
+    const taught = subjectsTaughtBy(state.data.subjects,teacher.id);
     const group = node('tbody', undefined, 'ta-teacher-group'); group.tabIndex = -1;
     teacherCards.set(teacher.id, group);
     const row = node('tr', undefined, 'ta-teacher-row');
@@ -283,7 +295,13 @@ export async function showTeachers(view, records, initialPlanKey) {
     assignments.append(node('h4', `Odpovídá za předměty · ${assigned.length}`));
     if (!assigned.length) assignments.append(hint('Zatím bez přiřazeného předmětu.'));
     for (const subject of assigned) assignments.append(button(`${subject.name} · ${String(subject.program).toUpperCase()} · ${subject.grade}. ročník`, () => focusCard('subjects', subject.id), 'ta-subject-link'));
-    content.append(editor, assignments); detailCell.append(content); detail.append(detailCell);
+    const teaching = node('section',undefined,'ta-row-subjects ta-teaching-subjects');
+    teaching.append(node('h4',`Vyučuje dle rozpisu · ${taught.length}`));
+    if(!taught.length)teaching.append(hint('V dodaném rozpisu zatím nemá evidovanou výuku.'));
+    for(const subject of taught)teaching.append(button(`${subject.name} · ${subject.program.toUpperCase()} · ${subject.grade}. ročník · ${subject.year||'Rok neuveden'}`,()=>openSubjectDetail(subject.id),'ta-subject-link'));
+    teaching.append(hint('Rozpis nerozlišuje rozdělení vyučujících mezi jednotlivé třídy a obory.'));
+    const relationships=node('div',undefined,'ta-teaching-relations');relationships.append(teaching,assignments);
+    content.append(editor, relationships); detailCell.append(content); detail.append(detailCell);
     const toggles = [];
     function toggle(edit = false) {
       const open = detail.hidden || edit;
@@ -300,8 +318,9 @@ export async function showTeachers(view, records, initialPlanKey) {
     nameCell.append(disclosure(teacher.name || 'Učitel bez jména'));
     const email = node('td', teacher.email || 'Doplnit e-mail', teacher.email ? 'ta-table-email' : 'ta-table-muted');
     const subjects = node('td');
-    const count = disclosure(String(assigned.length), false, 'ta-count-button');
-    count.setAttribute('aria-label', `Předměty učitele ${teacher.name}: ${assigned.length}`); subjects.append(count);
+    const count = disclosure(`${taught.length} / ${assigned.length}`, false, 'ta-count-button');
+    count.title=`Vyučuje ${taught.length} · odpovídá za ${assigned.length}`;
+    count.setAttribute('aria-label', `${teacher.name}: vyučuje ${taught.length}, odpovídá za ${assigned.length}`); subjects.append(count);
     const access = node('td');
     access.append(node('span', teacher.authUid ? (teacher.active ? 'Připojen' : 'Neaktivní') : 'Bez účtu', `ta-badge ${teacher.authUid && teacher.active ? 'ta-badge-good' : ''}`));
     const attemptAt = teacher.invitationAttemptAt || teacher.invitedAt;
@@ -332,7 +351,7 @@ export async function showTeachers(view, records, initialPlanKey) {
     actionGroup.append(edit, invite); actions.append(actionGroup);
     row.append(nameCell, email, subjects, access, invitation, actions);
     group.append(row, detail);
-    searchable.push({tab:'teachers', element:group, text:fold([teacher.name, teacher.email, ...assigned.map(s => s.name)].join(' ')),
+    searchable.push({tab:'teachers', element:group, text:fold([teacher.name, teacher.email, ...assigned.map(s => s.name),...taught.map(s=>s.name)].join(' ')),
       statuses:[!teacher.email && 'missing-email', teacher.authUid && 'connected', !assigned.length && 'unassigned', !teacher.invitationStatus && 'not-invited', teacher.invitationStatus === 'failed' && 'failed'].filter(Boolean)});
     return group;
   }
@@ -418,7 +437,19 @@ export async function showTeachers(view, records, initialPlanKey) {
       name.setAttribute('aria-expanded', String(!detail.hidden));
       if(!detail.hidden && !detailCell.firstChild){
         const editor=subjectForm(subject);editor.open=true;
-        const content=node('div',undefined,'ta-subject-detail-content');content.append(editor);detailCell.append(content);
+        const content=node('div',undefined,'ta-subject-detail-content');
+        const teaching=node('section',undefined,'ta-subject-teaching');
+        const people=subjectTeachingTeachers(subject,state.data.teachers);
+        teaching.append(node('h3',`Vyučující dle rozpisu · ${people.length}`));
+        if(!people.length)teaching.append(hint('Vyučující zatím nejsou evidováni. Odpovědnost za plán je samostatná vazba.'));
+        for(const person of people){
+          const personButton=button(person.name,()=>openTeacherDetail(person.id),'ta-person-link');
+          personButton.disabled=!!person.missing;teaching.append(personButton);
+        }
+        if(people.length)teaching.append(hint('Společný seznam z rozpisu neuvádí rozdělení vyučujících mezi jednotlivé třídy a obory.'));
+        const guarantee=node('p',undefined,'ta-teaching-guarantor');
+        guarantee.append(node('strong','Odpovědný za plán: '),document.createTextNode(responsible?.name||'Zatím nepřiřazen'));
+        teaching.append(guarantee);content.append(teaching,editor);detailCell.append(content);
         editor.addEventListener('input',()=>{detailCell.dataset.dirty='true';});
       }
     }, 'ta-row-link');
@@ -484,7 +515,7 @@ export async function showTeachers(view, records, initialPlanKey) {
       badge.textContent=status.label;badge.className=`ta-subject-state ta-state-${status.key}`;edit.focus();
     }
     row.append(nameCell,program,grade,teacherCell,planCell,stateCell,actions);group.append(row,detail);
-    searchable.push({tab:'subjects',element:group,subject,statuses:[!subject.responsibleTeacherId&&'missing-teacher',!subject.planKey&&'missing-plan',status.key].filter(Boolean),text:fold([subject.name,subject.program,subject.grade,subject.year,subject.code,...(subject.classes||[]),responsible?.name,linked?.name].join(' '))});
+    searchable.push({tab:'subjects',element:group,subject,statuses:[!subject.responsibleTeacherId&&'missing-teacher',!subject.planKey&&'missing-plan',status.key].filter(Boolean),text:fold([subject.name,subject.program,subject.grade,subject.year,subject.code,...(subject.classes||[]),responsible?.name,linked?.name,...subjectTeachingTeachers(subject,state.data.teachers).map(t=>t.name)].join(' '))});
     return group;
   }
   function listPanel(key, title, create) {
@@ -504,7 +535,7 @@ export async function showTeachers(view, records, initialPlanKey) {
       const table = node('table', undefined, key === 'teachers' ? 'ta-teacher-table' : 'ta-subject-table');
       table.append(node('caption', key === 'teachers' ? 'Kontakty, předměty, účty a pozvánky učitelů' : 'Předměty, obory, ročníky, odpovědní učitelé a propojené plány', 'ta-sr-only'));
       const head = node('thead'), row = node('tr');
-      for (const title of (key === 'teachers' ? ['Učitel', 'Školní e-mail', 'Předměty', 'Účet', 'Pozvánka', 'Akce'] : ['Předmět', 'Obor', 'Ročník', 'Odpovědný učitel', 'Karta plánu', 'Stav', 'Akce'])) {
+      for (const title of (key === 'teachers' ? ['Učitel', 'Školní e-mail', 'Výuka / garance', 'Účet', 'Pozvánka', 'Akce'] : ['Předmět', 'Obor', 'Ročník', 'Odpovědný učitel', 'Karta plánu', 'Stav', 'Akce'])) {
         const cell = node('th', title); cell.scope = 'col'; row.append(cell);
       }
       head.append(row); table.append(head); wrapper.append(table);
