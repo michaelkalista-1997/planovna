@@ -15,7 +15,7 @@
   top.hidden = true;
   document.body.append(progress, top);
   top.addEventListener("click", () => {
-    window.scrollTo({top: 0, behavior: reducedMotion.matches ? "instant" : "smooth"});
+    window.scrollTo({top: 0, behavior: reducedMotion.matches ? "auto" : "smooth"});
     // Keep keyboard focus in the document after the floating control disappears.
     const heading = view.querySelector("h1");
     if (heading) {
@@ -23,6 +23,21 @@
       heading.focus({preventScroll: true});
       heading.addEventListener("blur", () => heading.removeAttribute("tabindex"), {once: true});
     }
+  });
+  document.addEventListener("click", event => {
+    const menu = document.querySelector(".account-menu[open]");
+    if (menu && (!menu.contains(event.target) || event.target.closest("a"))) menu.open = false;
+  });
+  document.addEventListener("keydown", event => {
+    const menu = document.querySelector(".account-menu[open]");
+    if (event.key === "Escape" && menu) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+  });
+  window.addEventListener("hashchange", () => {
+    const menu = document.querySelector(".account-menu[open]");
+    if (menu) menu.open = false;
   });
   let scrollFrame = 0;
   function updateScroll() {

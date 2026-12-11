@@ -101,7 +101,20 @@ async function startAccess() {
     for (const record of records) sharedPlans.set(record.program+"/"+record.plan.id,record);
     if(entry) history.replaceState(null,"",location.pathname+location.hash);
     if(firebasePlans && !administrator){const login=document.createElement("a");login.href="/login.html";login.textContent="Přihlášení učitele";controls.replaceChildren(login);document.body.classList.add("visitor");showAccessMode(copy);loaded=true;route();return;}
-    if(firebasePlans){controls.replaceChildren();const pending=document.createElement("a");pending.href="#navrhy";pending.textContent="Návrhy AI";const connect=document.createElement("a");connect.href="#mcp";connect.textContent="Připojení AI";controls.append(pending," · ",connect," · ");const label=document.createElement("span");label.textContent=firebaseAdmin?"Správce · všechny plány":"Učitel · upravovat lze přiřazené předměty";controls.append(label);if(firebaseAdmin){const link=document.createElement("a");link.href="#ucitele";link.textContent="Přiřazení učitelů";controls.append(" · ",link);}document.body.classList.remove("visitor");showAccessMode(false);loaded=true;route();return;}
+    if(firebasePlans){
+      const menu=document.createElement("details");menu.className="account-menu";
+      const summary=document.createElement("summary");summary.textContent=firebaseAdmin?"Správce":"Učitelský účet";
+      const links=document.createElement("div");links.className="account-links";
+      const label=document.createElement("span");label.className="account-role";
+      label.textContent=firebaseAdmin?"Správa všech plánů":"Úpravy přiřazených předmětů";
+      links.append(label);
+      for(const [href,text] of [["#navrhy","Návrhy AI"],["#mcp","Připojení AI"],
+        ...(firebaseAdmin?[["#ucitele","Přiřazení učitelů"]]:[])]){
+        const link=document.createElement("a");link.href=href;link.textContent=text;links.append(link);
+      }
+      menu.append(summary,links);controls.replaceChildren(menu);
+      document.body.classList.remove("visitor");showAccessMode(false);loaded=true;route();return;
+    }
     const link=document.createElement("a");
     if(administrator){
       link.textContent="Ukončit správu";link.href=publicSite;

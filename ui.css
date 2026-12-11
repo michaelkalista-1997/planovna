@@ -19,8 +19,18 @@ body { background: radial-gradient(ellipse at 85% 0, #26384838, transparent 52%)
 .mast nav #access a:hover { background: #c1f98c1b; border-color: #c1f98c80; }
 #access { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0; }
 #access > span { font-size: 11px; color: var(--muted); padding: 4px 8px; }
-.mast-inner:has(#access a[href="#navrhy"]) { flex-wrap: wrap; padding-block: 14px; gap: 12px; }
-.mast-inner:has(#access a[href="#navrhy"]) nav { width: 100%; margin: 0; flex-wrap: wrap; }
+#access .account-menu { position: relative; font-size: 13px; }
+#access .account-menu > summary { cursor: pointer; list-style: none; padding: 10px 14px; border: 1px solid #c1f98c3b; border-radius: 7px; color: var(--accent); background: #c1f98c0b; font: 500 13px var(--mono); }
+#access .account-menu > summary::-webkit-details-marker { display: none; }
+#access .account-menu > summary::after { content: "⌄"; margin-left: 12px; }
+#access .account-menu[open] > summary { background: #c1f98c1b; border-color: #c1f98c80; }
+.account-links { position: absolute; right: 0; top: calc(100% + 10px); z-index: 20; display: grid; gap: 5px; width: min(270px, calc(100vw - 40px)); padding: 10px; background: #18212b; border: 1px solid #ffffff25; border-radius: 12px; box-shadow: 0 16px 44px #0008; }
+.account-role { padding: 8px 10px 12px; color: var(--muted); font: 11px/1.5 var(--mono); border-bottom: 1px solid #ffffff12; }
+.mast nav #access .account-links a { border: 0; background: transparent; color: var(--ink); padding: 11px 10px; font-size: 12px; }
+.mast nav #access .account-links a:hover { background: #ffffff09; color: var(--accent); }
+.mast nav #access .account-links #logout { color: var(--muted); border-top: 1px solid #ffffff12; border-radius: 0; margin-top: 4px; }
+main code { overflow-wrap: anywhere; }
+main pre { max-width: 100%; overflow: auto; }
 header { min-height: 64px; height: auto; gap: 14px; font-size: 12px; }
 header > :first-child { min-width: 0; }
 .local { font-size: 11px; white-space: nowrap; }
@@ -189,7 +199,6 @@ dialog::backdrop { background: #05080cbb; backdrop-filter: blur(6px); }
   .mast nav { gap: 2px; margin: 4px 0 0; }
   .mast nav a { padding: 8px; }
   .mast nav #access { margin-left: auto; }
-  .mast-inner:has(#access a[href="#navrhy"]) #access { margin-left: 0; }
   .terminal-body { grid-template-columns: minmax(0, 1fr); min-height: 258px; }
   .terminal-copy { position: relative; z-index: 1; padding: 28px 24px; }
   .terminal-copy h1 { font-size: clamp(30px, 8.3vw, 40px); }

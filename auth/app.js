@@ -38,6 +38,6 @@ if (document.cookie.split("; ").some(item => item.startsWith(sessionCookie + "="
     link.textContent = "Odhlásit se";
     link.title = user.email || "";
     link.onclick = event => { event.preventDefault(); leave(); };
-    nav.append(link);
+    (nav.querySelector(".account-links") || nav).append(link);
   }
 }
