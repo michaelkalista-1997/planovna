@@ -138,6 +138,10 @@ export async function showTeachers(view, records, initialPlanKey) {
   }
   const search = field(toolbar, 'Hledat v databázi', {type:'search', placeholder:'Jméno, e-mail nebo předmět…', maxLength:200});
   search.parentElement.classList.add('ta-search');
+  const teacherStatus = field(toolbar, 'Stav učitele', {tag:'select'});
+  teacherStatus.parentElement.classList.add('ta-status-filter');
+  for (const [value, label] of [['all','Všichni učitelé'], ['missing-email','Chybí e-mail'], ['connected','Účet připojen'], ['unassigned','Bez předmětu'], ['not-invited','Pozvánka neodeslána'], ['failed','Pozvánka selhala']]) option(teacherStatus, value, label);
+  teacherStatus.addEventListener('change', filter);
   toolbar.prepend(tabs);
   const content = node('div', undefined, 'ta-content');
   root.append(back, heading, metrics, toolbar, noticeRow, content);
@@ -174,13 +178,14 @@ export async function showTeachers(view, records, initialPlanKey) {
     for (const [name, element] of panels) element.hidden = name !== key;
     for (const [name, element] of tabButtons) element.setAttribute('aria-pressed', String(name === key));
     search.parentElement.hidden = key === 'import';
+    teacherStatus.parentElement.hidden = key !== 'teachers';
     search.value = state.query[key] || '';
     search.placeholder = key === 'subjects' ? 'Předmět, třída nebo učitel…' : 'Jméno, e-mail nebo předmět…';
     filter();
   }
   function filter() {
     const query = fold(search.value.trim());
-    for (const item of searchable) if (item.tab === state.tab) item.element.hidden = !item.text.includes(query);
+    for (const item of searchable) if (item.tab === state.tab) item.element.hidden = !item.text.includes(query) || (item.tab === 'teachers' && teacherStatus.value !== 'all' && !item.statuses.includes(teacherStatus.value));
     const items = searchable.filter(item => item.tab === state.tab);
     const count = items.filter(item => !item.element.hidden).length;
     const label = resultLabels.get(state.tab);
@@ -241,45 +246,70 @@ export async function showTeachers(view, records, initialPlanKey) {
   }
   function teacherCard(teacher) {
     const assigned = state.data.subjects.filter(s => s.responsibleTeacherId === teacher.id);
-    const card = node('article', undefined, 'ta-card'); card.tabIndex = -1;
-    teacherCards.set(teacher.id, card);
-    const top = node('div', undefined, 'ta-card-top');
-    const avatar = node('span', (teacher.name || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toLocaleUpperCase('cs'), 'ta-avatar');
-    avatar.setAttribute('aria-hidden', 'true');
-    const identity = node('div', undefined, 'ta-identity');
-    identity.append(node('h3', teacher.name || 'Učitel bez jména'), node('p', teacher.email || 'E-mail zatím není doplněn', 'ta-email'));
-    top.append(avatar, identity);
-    const access = teacher.authUid ? (teacher.active ? 'Účet připojen' : 'Účet neaktivní') : 'Bez přihlašovacího účtu';
-    card.append(top, node('span', access, `ta-badge ${teacher.authUid && teacher.active ? 'ta-badge-good' : ''}`));
-    const assignments = node('div', undefined, 'ta-assignments');
+    const group = node('tbody', undefined, 'ta-teacher-group'); group.tabIndex = -1;
+    teacherCards.set(teacher.id, group);
+    const row = node('tr', undefined, 'ta-teacher-row');
+    const detail = node('tr', undefined, 'ta-teacher-detail'); detail.hidden = true;
+    detail.id = `ta-teacher-detail-${++sequence}`;
+    const detailCell = node('td'); detailCell.colSpan = 6;
+    const content = node('div', undefined, 'ta-teacher-detail-content');
+    const editor = teacherForm(teacher);
+    const assignments = node('section', undefined, 'ta-row-subjects');
     assignments.append(node('h4', `Odpovídá za předměty · ${assigned.length}`));
     if (!assigned.length) assignments.append(hint('Zatím bez přiřazeného předmětu.'));
-    else for (const subject of assigned) assignments.append(button(`${subject.name} · ${String(subject.program).toUpperCase()}`, () => focusCard('subjects', subject.id), 'ta-subject-link'));
-    card.append(assignments, teacherForm(teacher));
-    const invitation = node('section', undefined, 'ta-invitation');
-    invitation.setAttribute('aria-label', `Pozvánka pro ${teacher.name}`);
+    for (const subject of assigned) assignments.append(button(`${subject.name} · ${String(subject.program).toUpperCase()} · ${subject.grade}. ročník`, () => focusCard('subjects', subject.id), 'ta-subject-link'));
+    content.append(editor, assignments); detailCell.append(content); detail.append(detailCell);
+    const toggles = [];
+    function toggle(edit = false) {
+      const open = detail.hidden || edit;
+      detail.hidden = !open;
+      for (const control of toggles) control.setAttribute('aria-expanded', String(open));
+      if (edit) { editor.open = true; editor.querySelector('input')?.focus(); }
+    }
+    function disclosure(label, edit = false, className = 'ta-row-link') {
+      const control = button(label, () => toggle(edit), className);
+      control.setAttribute('aria-expanded', 'false'); control.setAttribute('aria-controls', detail.id);
+      toggles.push(control); return control;
+    }
+    const nameCell = node('th'); nameCell.scope = 'row';
+    nameCell.append(disclosure(teacher.name || 'Učitel bez jména'));
+    const email = node('td', teacher.email || 'Doplnit e-mail', teacher.email ? 'ta-table-email' : 'ta-table-muted');
+    const subjects = node('td');
+    const count = disclosure(String(assigned.length), false, 'ta-count-button');
+    count.setAttribute('aria-label', `Předměty učitele ${teacher.name}: ${assigned.length}`); subjects.append(count);
+    const access = node('td');
+    access.append(node('span', teacher.authUid ? (teacher.active ? 'Připojen' : 'Neaktivní') : 'Bez účtu', `ta-badge ${teacher.authUid && teacher.active ? 'ta-badge-good' : ''}`));
     const attemptAt = teacher.invitationAttemptAt || teacher.invitedAt;
     const attemptStamp = new Date(teacher.invitationAttemptAt).getTime();
-    const sending = teacher.invitationStatus === 'sending' && !!teacher.invitationAttemptAt &&
-      Number.isFinite(attemptStamp) && Date.now() - attemptStamp < 600_000;
-    const last = teacher.invitationStatus === 'sent' ? 'Odesláno' : teacher.invitationStatus === 'failed' ? 'Poslední odeslání selhalo' : teacher.invitationStatus === 'sending' ? (sending ? 'Pozvánka se odesílá' : 'Odeslání nebylo potvrzeno. Pozvánku můžete poslat znovu.') : 'Pozvánka zatím nebyla odeslána';
-    invitation.append(node('p', last, 'ta-invite-status'));
-    if (attemptAt) invitation.append(hint(`Poslední pokus: ${dateText(attemptAt)}`));
-    const invite = button(teacher.invitationStatus || teacher.invitedAt ? 'Poslat znovu' : 'Poslat pozvánku', () => {
+    const sending = teacher.invitationStatus === 'sending' && Number.isFinite(attemptStamp) && Date.now() - attemptStamp < 600_000;
+    const last = teacher.invitationStatus === 'sent' ? 'Odeslána' : teacher.invitationStatus === 'failed' ? 'Selhala' : teacher.invitationStatus === 'sending' ? (sending ? 'Odesílání…' : 'Nepotvrzena') : 'Neodeslána';
+    const invitation = node('td');
+    const status = node('span', last, `ta-invite-indicator ta-invite-${teacher.invitationStatus || 'none'}`);
+    status.title = attemptAt ? `Poslední pokus: ${dateText(attemptAt)}` : 'Pozvánka zatím nebyla odeslána';
+    invitation.append(status);
+    if (attemptAt) invitation.append(node('small', dateText(attemptAt), 'ta-invite-date'));
+    const actions = node('td');
+    const actionGroup = node('div', undefined, 'ta-row-actions');
+    const edit = disclosure('Upravit', true, 'ta-button ta-secondary');
+    edit.setAttribute('aria-label', `Upravit kontakt: ${teacher.name}`);
+    const invite = button(teacher.invitationStatus || teacher.invitedAt ? 'Poslat znovu' : 'Pozvat', () => {
       if (invite.disabled) return;
       post({action:'inviteTeacher', id:teacher.id, revision:teacher.revision}, {message:'Pozvánka byla odeslána.', focus:() => ['teachers', teacher.id]});
     });
+    invite.title = teacher.email ? `Poslat pozvánku pro ${teacher.name} na ${teacher.email}` : 'Nejprve doplňte a uložte školní e-mail';
     invite.dataset.invite = teacher.id;
     invite.dataset.label = invite.textContent;
     invite.dataset.noEmail = String(!teacher.email);
     invite.dataset.sending = String(sending);
     invite.dataset.sendingUntil = String(Number.isFinite(attemptStamp) ? attemptStamp + 600_000 : 0);
-    const stamp = new Date(attemptAt).getTime();
-    invite.dataset.until = String(attemptAt && Number.isFinite(stamp) ? stamp + INVITE_COOLDOWN : 0);
-    invitation.append(invite, hint(teacher.email ? 'Odešle e-mail s odkazem pro nastavení hesla. Opakování je možné nejdříve za minutu.' : 'Nejprve doplňte a uložte e-mail v kontaktu výše.'));
-    card.append(invitation);
-    searchable.push({tab:'teachers', element:card, text:fold([teacher.name, teacher.email, ...assigned.map(s => s.name)].join(' '))});
-    return card;
+    const time = new Date(attemptAt).getTime();
+    invite.dataset.until = String(attemptAt && Number.isFinite(time) ? time + INVITE_COOLDOWN : 0);
+    actionGroup.append(edit, invite); actions.append(actionGroup);
+    row.append(nameCell, email, subjects, access, invitation, actions);
+    group.append(row, detail);
+    searchable.push({tab:'teachers', element:group, text:fold([teacher.name, teacher.email, ...assigned.map(s => s.name)].join(' ')),
+      statuses:[!teacher.email && 'missing-email', teacher.authUid && 'connected', !assigned.length && 'unassigned', !teacher.invitationStatus && 'not-invited', teacher.invitationStatus === 'failed' && 'failed'].filter(Boolean)});
+    return group;
   }
   function subjectForm(subject, prefill) {
     const fresh = !subject;
@@ -373,6 +403,20 @@ export async function showTeachers(view, records, initialPlanKey) {
     const grid = node('div', undefined, 'ta-card-grid');
     const empty = node('div', undefined, 'ta-empty'); empty.dataset.empty = '';
     empty.append(node('h3', 'Žádné odpovídající záznamy'), hint('Zkuste jiné hledání nebo přidejte nový záznam.'));
+    if (key === 'teachers') {
+      const wrapper = node('div', undefined, 'ta-table-scroll');
+      wrapper.tabIndex = 0;
+      wrapper.setAttribute('role', 'region'); wrapper.setAttribute('aria-label', 'Stavová tabulka učitelů');
+      const table = node('table', undefined, 'ta-teacher-table');
+      table.append(node('caption', 'Kontakty, předměty, účty a pozvánky učitelů', 'ta-sr-only'));
+      const head = node('thead'), row = node('tr');
+      for (const title of ['Učitel', 'Školní e-mail', 'Předměty', 'Účet', 'Pozvánka', 'Akce']) {
+        const cell = node('th', title); cell.scope = 'col'; row.append(cell);
+      }
+      head.append(row); table.append(head); wrapper.append(table);
+      top.append(create); panel.append(top, wrapper, empty); content.append(panel);
+      return table;
+    }
     panel.append(create, top, grid, empty);
     content.append(panel);
     return grid;

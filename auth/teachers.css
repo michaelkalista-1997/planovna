@@ -94,6 +94,52 @@
 .teachers-admin .ta-preview-section li { color: var(--muted); font-size: 12px; line-height: 1.7; margin-block: 8px; overflow-wrap: anywhere; }
 .teachers-admin .ta-import-actions { border-top: 1px solid var(--ta-line); margin-top: 24px; padding-top: 24px; }
 .teachers-admin .ta-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Dense roster: one teacher per row; forms and subjects expand on demand. */
+body:has(.teachers-admin) #view { padding-top: 16px; }
+.teachers-admin .ta-heading { margin: 0 0 16px; align-items: center; }
+.teachers-admin .ta-heading h1 { font-size: 30px; }
+.teachers-admin .ta-kicker, .teachers-admin .ta-admin-badge { display: none; }
+.teachers-admin .ta-lead { margin-top: 6px; font-size: 13px; }
+.teachers-admin .ta-metrics { margin-bottom: 16px; }
+.teachers-admin .ta-metric { padding: 12px 20px; gap: 12px; }
+.teachers-admin .ta-metric strong { font-size: 23px; }
+.teachers-admin .ta-toolbar { padding-bottom: 12px; gap: 12px; }
+.teachers-admin .ta-notice-row { min-height: 30px; margin: 8px 0; }
+.teachers-admin .ta-section-heading { margin: 12px 0; align-items: center; }
+.teachers-admin .ta-section-heading .ta-create { margin-left: auto; }
+.teachers-admin .ta-section-heading .ta-create > summary { padding: 8px 12px; }
+.teachers-admin .ta-section-heading .ta-create[open] { flex-basis: 100%; }
+.teachers-admin .ta-table-scroll { overflow: auto; max-height: 70vh; border: 1px solid var(--ta-line); border-radius: 10px; scrollbar-width: thin; }
+.teachers-admin .ta-teacher-table { width: 100%; min-width: 930px; border-spacing: 0; border-collapse: separate; font-size: 12px; text-align: left; }
+.teachers-admin .ta-teacher-table thead th { position: sticky; top: 0; z-index: 1; background: #1b2530; color: var(--muted); font: 500 10px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 11px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.teachers-admin .ta-teacher-row > * { padding: 7px 14px; height: 47px; border-bottom: 1px solid #ffffff0a; background: #141a22; vertical-align: middle; }
+.teachers-admin .ta-teacher-group:nth-of-type(even) .ta-teacher-row > * { background: #171e27; }
+.teachers-admin .ta-teacher-group:hover .ta-teacher-row > *, .teachers-admin .ta-teacher-group:focus .ta-teacher-row > * { background: #202b30; }
+.teachers-admin .ta-teacher-group:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.teachers-admin .ta-row-link { background: transparent; padding: 3px 0; color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: left; white-space: nowrap; }
+.teachers-admin .ta-row-link:hover { color: var(--accent); background: transparent; }
+.teachers-admin .ta-table-email { white-space: nowrap; font-size: 12px; }
+.teachers-admin .ta-table-muted { color: var(--muted); font-size: 12px; }
+.teachers-admin .ta-count-button { min-width: 32px; border: 1px solid #ffffff20; padding: 3px 8px; background: transparent; color: var(--accent); font: 500 12px var(--mono); }
+.teachers-admin .ta-count-button:hover { background: #c1f98c12; }
+.teachers-admin .ta-row-actions { display: flex; gap: 6px; white-space: nowrap; }
+.teachers-admin .ta-row-actions .ta-button { padding: 5px 9px; font-size: 11px; }
+.teachers-admin .ta-teacher-table .ta-badge { padding: 3px 7px; white-space: nowrap; }
+.teachers-admin .ta-invite-indicator { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.teachers-admin .ta-invite-indicator::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #697684; }
+.teachers-admin .ta-invite-sent { color: #c1f98c; }
+.teachers-admin .ta-invite-sent::before { background: #c1f98c; }
+.teachers-admin .ta-invite-failed { color: #ffb4a9; }
+.teachers-admin .ta-invite-failed::before { background: #ffb4a9; }
+.teachers-admin .ta-invite-sending { color: #f7ce89; }
+.teachers-admin .ta-invite-sending::before { background: #f7ce89; }
+.teachers-admin .ta-invite-date { display: block; color: var(--muted); font: 10px/1.4 var(--mono); margin-top: 2px; }
+.teachers-admin .ta-teacher-detail > td { padding: 0; border-bottom: 1px solid #c1f98c30; background: #19232c; }
+.teachers-admin .ta-teacher-detail-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; padding: 20px; }
+.teachers-admin .ta-teacher-detail .ta-editor { border: 0; }
+.teachers-admin .ta-teacher-detail .ta-editor > summary { padding-top: 0; }
+.teachers-admin .ta-teacher-detail .ta-row-subjects h4 { margin: 0 0 8px; }
+.teachers-admin .ta-teacher-detail .ta-form-actions { margin-top: 14px; }
 @media (max-width: 1000px) {
   .teachers-admin .ta-metric { padding: 20px; gap: 12px; }
   .teachers-admin .ta-card { padding: 20px; }
@@ -114,4 +160,14 @@
   .teachers-admin input, .teachers-admin select { font-size: 16px; }
   .teachers-admin .ta-preview-counts { gap: 8px; }
   .teachers-admin .ta-preview-counts > div { padding: 12px 10px; }
+}
+
+.teachers-admin .ta-status-filter { width: 200px; margin: 0; }
+.teachers-admin .ta-status-filter select { min-height: 43px; }
+.teachers-admin .ta-teacher-group { scroll-margin-top: 42px; }
+@media (max-width: 700px) {
+  .teachers-admin .ta-status-filter { width: 100%; }
+  .teachers-admin .ta-heading { margin-bottom: 14px; }
+  .teachers-admin .ta-metric { padding: 12px; gap: 5px; }
+  .teachers-admin .ta-table-scroll { max-height: 75vh; }
 }
