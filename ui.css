@@ -221,3 +221,12 @@ dialog::backdrop { background: #05080cbb; backdrop-filter: blur(6px); }
 
 .subject-admin-link {font:500 12px var(--mono);color:var(--muted);padding:10px 0;text-decoration:underline;text-underline-offset:4px}
 .subject-admin-link:hover {color:var(--accent)}
+
+.catalog-filters {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.catalog-filters select {font:13px var(--mono);padding:11px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);max-width:100%}
+.course-kinds {display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.course-kinds:empty {display:none}
+.course-kind {font:10px/1.5 var(--mono);padding:3px 7px;border:1px solid #90c9ff55;border-radius:5px;color:#c1defa;background:#90c9ff0a}
+.course-kind-mvop {color:#e0c6ff;border-color:#c49bff55;background:#c49bff0b}
+.card .card-responsible {font-size:12px;line-height:1.55;margin-bottom:16px;color:#c3cdd7}
+@media(max-width:700px){.catalog-filters{width:100%}.catalog-filters select,.catalog-filters input{flex:1 1 190px;width:100%;font-size:14px}}

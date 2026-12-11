@@ -1,3 +1,4 @@
+import {subjectInfoForPlan} from '../auth/registry-server.js';
 import {services,isAdmin} from '../auth/server.js';
 import {allowedTeacher} from '../auth/policy.js';
 import {validateRecord} from '../auth/plans.js';
@@ -19,10 +20,11 @@ export function createPlansHandler(getServices=services) {
       const active=profile?.active===true;
       const admin=active&&isAdmin(profile);
       if(req.method==='GET') {
-        const docs=await db.collection('plans').get();
+        const [docs,subjectDocs,teacherDocs]=await Promise.all([db.collection('plans').get(),db.collection('subject_catalog').get(),db.collection('teacher_directory').get()]);
+        const subjects=new Map(subjectDocs.docs.map(d=>[d.id,d.data()])),teachers=new Map(teacherDocs.docs.map(d=>[d.id,d.data()]));
         return reply(200,{...(active?{uid:user.uid}:{}),role:admin?'admin':active?'teacher':'visitor',records:docs.docs.map(d=>{
           const data=d.data(),record=validateRecord(data);
-          return {program:record.program,plan:record.plan,revision:record.revision,
+          return {program:record.program,plan:record.plan,revision:record.revision,subjectInfo:subjectInfoForPlan(data,subjects,teachers,admin),
             ...(admin?{ownerUids:data.ownerUids||[]}:{}),canEdit:active&&(admin||data.ownerUids?.includes(user.uid)===true)};
         })});
       }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {
   RegistryError, listRegistry, saveTeacher, saveSubject, inviteTeacher,
-  previewTeachingImport, importTeachingCsv, backfillTeachingAssignments
+  previewTeachingImport, importTeachingCsv, backfillTeachingAssignments, setSubjectFlags, synchronizeSubjectCards
 } from './registry-server.js';
 import {writePlan} from '../api/plans.js';
 import {canWork} from './drafts-server.js';
@@ -684,4 +684,36 @@ test('teaching roster is server-owned; caller cannot grant edit permission throu
  await assert.rejects(saveSubject(f.db,admin,{...editSubject(subject),teachingTeacherIds:['admin']}),status(422));
  assert.deepEqual(f.data.get('plans/'+key),before);
  const listed=await listRegistry(f.db);assert.equal(listed.subjects[0].teachingTeacherIds.length,2);
+});
+
+
+test('card synchronization creates a valid empty linked plan with one actual owner, preserving it on repeats',async()=>{
+ const f=fixture([account('alice','registry-a@ssps.cz')]),teacher=await addTeacher(f);
+ const subject=await addSubject(f,{name:'VOPM – Testovací oblast',responsibleTeacherId:teacher.id});
+ const preview=await synchronizeSubjectCards(f.db,admin,{dryRun:true});assert.equal(preview.createdPlans,1);assert.equal(records(f,'plans').length,0);
+ const result=await synchronizeSubjectCards(f.db,admin);assert.equal(result.createdPlans,1);
+ const saved=f.data.get('subject_catalog/'+subject.id),plan=f.data.get('plans/'+saved.planKey);
+ assert.equal(plan.subjectId,subject.id);assert.deepEqual(plan.ownerUids,['alice']);assert.deepEqual(plan.plan.rows,[]);assert.equal(plan.plan.allowEmptyTerms,true);
+ assert.equal(plan.plan.name,'VOPM – Testovací oblast');assert.deepEqual(saved.flags,{seminar:false,mvop:true});
+ const before=copy(plan);assert.equal((await synchronizeSubjectCards(f.db,admin)).createdPlans,0);assert.deepEqual(f.data.get('plans/'+saved.planKey),before);
+});
+test('card synchronization materializes virtual plans without losing contents and resolves a linked guarantor',async()=>{
+ const f=fixture([account('alice','registry-a@ssps.cz')]),teacher=await addTeacher(f),key=seedPlan(f,'it',0,['alice']);
+ const before=copy(f.data.get('plans/'+key));const result=await synchronizeSubjectCards(f.db,admin);
+ assert.equal(result.createdPlans,0);assert.equal(result.linkedSubjects,1);
+ assert.deepEqual(f.data.get('plans/'+key).plan,before.plan);assert.equal(f.data.get('plans/'+key).revision,before.revision);
+ assert.equal(f.data.get('subject_catalog/plan_'+key).responsibleTeacherId,teacher.id);
+});
+test('only an active admin can set strict boolean flags; metadata saves and synchronization preserve manual removal',async()=>{
+ const f=fixture();const subject=await addSubject(f,{name:'Seminář ukázky'});
+ assert.equal(subject.flags.seminar,true);
+ f.data.set('teachers/reader',{active:true,role:'teacher'});
+ await assert.rejects(setSubjectFlags(f.db,{uid:'reader'},{id:subject.id,revision:1,seminar:false,mvop:true}),status(403));
+ await assert.rejects(setSubjectFlags(f.db,admin,{id:subject.id,revision:1,seminar:'false',mvop:false}),status(422));
+ const result=await setSubjectFlags(f.db,admin,{id:subject.id,revision:1,seminar:false,mvop:false});assert.equal(result.revision,2);
+ await assert.rejects(setSubjectFlags(f.db,admin,{id:subject.id,revision:1,seminar:true,mvop:false}),status(409));
+ const saved=records(f,'subject_catalog')[0];await saveSubject(f.db,admin,editSubject(saved,{name:'Seminář přejmenovaný'}));
+ await synchronizeSubjectCards(f.db,admin);assert.deepEqual(f.data.get('subject_catalog/'+subject.id).flags,{seminar:false,mvop:false});
+ const before=copy(f.data);f.data.set('teachers/admin',{active:false,role:'admin'});
+ await assert.rejects(synchronizeSubjectCards(f.db,admin),status(403));assert.equal(records(f,'plans').length,[...before.keys()].filter(k=>k.startsWith('plans/')).length);
 });

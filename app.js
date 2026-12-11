@@ -3,6 +3,9 @@ const nav = document.querySelector("#nav");
 const icons = {grid:"⊞", grade:"▤", info:"ⓘ", download:"⤓"};
 let query = "";
 let grade = 0;
+let subjectKind = "all";
+const planSubject = plan => sharedPlans.get(programId+"/"+plan.id)?.subjectInfo;
+function subjectKindMatches(plan){const flags=planSubject(plan)?.flags||{};return subjectKind==="all"||subjectKind==="seminar"&&flags.seminar||subjectKind==="mvop"&&flags.mvop||subjectKind==="regular"&&!flags.seminar&&!flags.mvop;}
 const escapeHTML = value => String(value).replace(/[&<>"']/g,char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const programs = {
   it: {name:"Informační technologie", qualification:"18–20–M/01", plans:seed},
@@ -77,21 +80,26 @@ function cover(canvas,plan) {
 }
 function listCards(){
   const normalized=value=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-  const filtered=plans.filter(plan=>(!grade||plan.grade===grade)&&normalized(plan.name+" "+plan.code).includes(normalized(query)));
+  const filtered=plans.filter(plan=>(!grade||plan.grade===grade)&&subjectKindMatches(plan)&&normalized(plan.name+" "+plan.code).includes(normalized(query)));
   const cards=document.querySelector("#cards");
   document.querySelector("#count").textContent=filtered.length+" / "+plans.length;
   cards.innerHTML=filtered.map(plan=>{
+    const info=planSubject(plan);
+    const badges=(info?.flags?.seminar?'<span class="course-kind course-kind-seminar">Seminář</span>':'')+(info?.flags?.mvop?'<span class="course-kind course-kind-mvop">MVOP</span>':'');
+    const responsible='<p class="card-responsible">Odpovědný učitel · '+escapeHTML(info?.responsibleTeacherName||'Zatím nepřiřazen')+'</p>';
     const description=plan.summary || [plan.year,plan.approval].filter(Boolean).join(" · ");
     const hoursText=plan.rows.length ? "◷ &nbsp;"+planned(plan)+" h"+(plan.type==="net"?" + "+sum(plan.rows,"study")+" h sam.":"") : "Témata k doplnění";
-    return '<a class="card'+(plan.rows.length?'':' is-placeholder')+'" href="'+programPath("plan-"+plan.id)+'"><div class="cover"><canvas aria-hidden="true"></canvas><span>'+escapeHTML(plan.code)+'</span></div><div class="cardbody"><small>'+plan.grade+'. ROČNÍK</small><h3>'+escapeHTML(plan.name)+'</h3><p>'+escapeHTML(description)+'</p><footer><span>'+hoursText+'</span><span class="card-open" aria-hidden="true">↗</span></footer></div></a>';
+    return '<a class="card'+(plan.rows.length?'':' is-placeholder')+'" href="'+programPath("plan-"+plan.id)+'"><div class="cover"><canvas aria-hidden="true"></canvas><span>'+escapeHTML(plan.code)+'</span></div><div class="cardbody"><small>'+plan.grade+'. ROČNÍK</small><h3>'+escapeHTML(plan.name)+'</h3><div class="course-kinds">'+badges+'</div><p>'+escapeHTML(description)+'</p>'+responsible+'<footer><span>'+hoursText+'</span><span class="card-open" aria-hidden="true">↗</span></footer></div></a>';
   }).join("")||'<div class="search-empty"><h3>Žádný plán nenalezen</h3><p>Zkuste jiný název předmětu nebo jiný ročník.</p></div>';
   cards.querySelectorAll("canvas").forEach((canvas,index)=>cover(canvas,filtered[index]));
 }
 function overview(){
   const subset=plans.filter(plan=>!grade||plan.grade===grade);
   document.querySelector("#crumb").textContent=grade?grade+". ročník":"Přehled plánů";
-  view.innerHTML='<div class="kicker">ŠKOLNÍ VZDĚLÁVACÍ PROGRAM</div><div class="heading"><div><h1>'+(grade?grade+'. ročník':'Tematické plány')+'</h1><p>'+programs[programId].name+(programs[programId].qualification?' <span class="dot">/</span> '+programs[programId].qualification:"")+'</p></div><div class="plan-tools"><a class="new-plan" href="'+programPath(grade?'novy-'+grade:'novy')+'">+ Nový plán</a><button id="all">⤓ &nbsp; Souborný DOCX</button></div></div><div class="metrics">'+metric(subset.length,"Tematické plány","▤")+metric(subset.reduce((total,plan)=>total+planned(plan),0),"Hodin prezenčně","◷")+metric(subset.reduce((total,plan)=>total+sum(plan.rows,"study"),0),"Hodin samostudia","▧")+'</div><div class="catalog"><h2>Knihovna plánů <em id="count" role="status" aria-live="polite"></em></h2><input id="search" type="search" aria-label="Hledat plán" placeholder="Hledat předmět…" value="'+escapeHTML(query)+'"></div><div id="cards" aria-label="Tematické plány"></div>';
-  document.querySelector("#all").onclick=()=>downloadPlans(subset);
+  view.innerHTML='<div class="kicker">ŠKOLNÍ VZDĚLÁVACÍ PROGRAM</div><div class="heading"><div><h1>'+(grade?grade+'. ročník':'Tematické plány')+'</h1><p>'+programs[programId].name+(programs[programId].qualification?' <span class="dot">/</span> '+programs[programId].qualification:"")+'</p></div><div class="plan-tools"><a class="new-plan" href="'+programPath(grade?'novy-'+grade:'novy')+'">+ Nový plán</a><button id="all">⤓ &nbsp; Souborný DOCX</button></div></div><div class="metrics">'+metric(subset.length,"Tematické plány","▤")+metric(subset.reduce((total,plan)=>total+planned(plan),0),"Hodin prezenčně","◷")+metric(subset.reduce((total,plan)=>total+sum(plan.rows,"study"),0),"Hodin samostudia","▧")+'</div><div class="catalog"><h2>Knihovna plánů <em id="count" role="status" aria-live="polite"></em></h2><div class="catalog-filters"><select id="plan-kind" aria-label="Druh předmětu"><option value="all">Všechny předměty</option><option value="regular">Běžné předměty</option><option value="seminar">Semináře</option><option value="mvop">MVOP</option></select><input id="search" type="search" aria-label="Hledat plán" placeholder="Hledat předmět…" value="'+escapeHTML(query)+'"></div></div><div id="cards" aria-label="Tematické plány"></div>';
+  document.querySelector("#all").onclick=()=>downloadPlans(subset.filter(subjectKindMatches));
+  document.querySelector("#plan-kind").value=subjectKind;
+  document.querySelector("#plan-kind").onchange=event=>{subjectKind=event.target.value;listCards();};
   document.querySelector("#search").oninput=event=>{query=event.target.value;listCards()};
   listCards();
 }
@@ -202,6 +210,14 @@ function route(){
       if(catalog) catalog.insertAdjacentHTML("beforebegin",programSkills(programId));
       else view.insertAdjacentHTML("beforeend",programSkills(programId));
     }
+  }
+  if(selected&&firebasePlans){
+    const record=sharedPlans.get(programId+"/"+selected.id),hashAtMount=location.hash;
+    import("./auth/plan-subject.js").then(module=>{
+      if(record&&location.hash===hashAtMount)module.mountPlanSubject(view,record,{admin:firebaseAdmin,onChange:info=>{
+        const current=sharedPlans.get(record.program+"/"+record.plan.id);if(current)current.subjectInfo=info;
+      }});
+    });
   }
   if(selected&&firebaseAdmin){
     const link=document.createElement("a");link.className="subject-admin-link";

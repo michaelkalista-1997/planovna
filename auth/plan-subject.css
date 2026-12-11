@@ -1,0 +1,56 @@
+.plan-subject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: -8px 0 24px;
+  padding: 14px 18px;
+  border: 1px solid var(--border, #2c3643);
+  border-radius: 8px;
+  background: var(--surface, #141a22);
+  color: var(--ink, #edf2f7);
+  font: 12px/1.6 var(--mono, monospace);
+  overflow-wrap: anywhere;
+}
+.plan-subject-metadata { flex: 1 1 260px; min-width: 0; }
+.plan-subject-metadata p, .plan-subject-status { margin: 0; }
+.plan-subject-metadata small { display: block; margin-top: 3px; font-size: 11px; }
+.plan-subject-label { color: var(--muted, #a4afbd); margin-right: 10px; }
+.plan-subject-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.plan-subject-chip {
+  padding: 3px 9px;
+  border: 1px solid var(--border, #2c3643);
+  border-radius: 5px;
+  color: var(--muted, #a4afbd);
+}
+.plan-subject-chip.is-active { color: var(--accent, #c1f98c); border-color: #c1f98c55; background: #c1f98c0a; }
+.plan-subject-chip-value { font-size: 11px; }
+.plan-subject .plan-subject-option { display: inline-flex; align-items: center; gap: 7px; margin: 0; cursor: pointer; }
+.plan-subject input[type="checkbox"] {
+  appearance: auto;
+  width: auto;
+  height: auto;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent, #c1f98c);
+}
+.plan-subject .plan-subject-save {
+  width: auto;
+  padding: 7px 11px;
+  border: 1px solid #c1f98c55;
+  border-radius: 6px;
+  background: #c1f98c0a;
+  color: var(--accent, #c1f98c);
+  font: inherit;
+  cursor: pointer;
+}
+.plan-subject .plan-subject-save:hover:enabled { background: #c1f98c1b; }
+.plan-subject :disabled { opacity: .55; cursor: not-allowed; }
+.plan-subject input:focus-visible, .plan-subject button:focus-visible { outline: 2px solid var(--accent, #c1f98c); outline-offset: 3px; }
+.plan-subject-status { flex: 1 1 100%; color: var(--muted, #a4afbd); }
+.plan-subject-status:empty { display: none; }
+@media (max-width: 600px) {
+  .plan-subject { padding: 12px; gap: 12px; }
+  .plan-subject-flags { flex-basis: 100%; }
+}

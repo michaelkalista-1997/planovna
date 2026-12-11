@@ -245,3 +245,7 @@ body:has(.teachers-admin) #view { padding-top: 16px; }
 @media (max-width: 700px) {
   .teachers-admin .ta-teaching-relations { grid-template-columns: minmax(0,1fr); gap: 18px; }
 }
+
+.teachers-admin .ta-subject-types {display:flex;gap:18px;margin:12px 0;flex-wrap:wrap}
+.teachers-admin .ta-subject-types label {display:flex;align-items:center;flex-direction:row;gap:8px;margin:0;font-size:13px}
+.teachers-admin .ta-subject-types input {width:17px;height:17px;margin:0;accent-color:var(--accent);padding:0}

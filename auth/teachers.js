@@ -1,3 +1,4 @@
+import {subjectFlags} from './subject-flags.js';
 import {subjectsTaughtBy,subjectTeachingTeachers} from './teaching-relations.js';
 import {subjectState,subjectPlanOptions,subjectAssignmentPayload} from './subject-table.js';
 const sessions = new WeakMap();
@@ -369,6 +370,10 @@ export async function showTeachers(view, records, initialPlanKey) {
     const year = field(shell.grid, 'Školní rok', {required:true, value:current.year || schoolYear(), placeholder:'2026/2027', maxLength:9});
     const code = field(shell.grid, 'Zkratka předmětu', {value:current.code || '', maxLength:40});
     const classes = field(shell.grid, 'Třídy (oddělené čárkou)', {value:(current.classes || []).join(', '), placeholder:'1.A, 1.B', maxLength:2000});
+    const types=node('div',undefined,'ta-subject-types');
+    const flags=subjectFlags(current);
+    const seminar=field(types,'Seminář',{type:'checkbox'});seminar.checked=flags.seminar;
+    const mvop=field(types,'MVOP',{type:'checkbox'});mvop.checked=flags.mvop;shell.fields.append(types);
     const teacher = field(shell.grid, 'Odpovědný učitel', {tag:'select'});
     option(teacher, '', 'Zatím bez odpovědného učitele');
     const candidates = new Set(current.candidateTeacherIds || []);
@@ -415,7 +420,7 @@ export async function showTeachers(view, records, initialPlanKey) {
       post({action:'saveSubject', ...(subject ? {id:subject.id} : {}), revision:subject?.revision ?? 0,
         name:name.value.trim(), program:program.value, grade:Number(grade.value), year:year.value.trim(), code:code.value.trim(),
         classes:[...new Set(classes.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean))],
-        responsibleTeacherId:teacher.value || null, planKey:plan.value || null},
+        responsibleTeacherId:teacher.value || null, planKey:plan.value || null,flags:{seminar:seminar.checked,mvop:mvop.checked}},
       {message:fresh ? 'Předmět byl přidán.' : 'Předmět byl uložen.', focus:data => ['subjects', data.subject?.id || subject?.id]});
     });
     return shell.details;
@@ -430,6 +435,7 @@ export async function showTeachers(view, records, initialPlanKey) {
     const responsible = state.data.teachers.find(t => t.id === subject.responsibleTeacherId);
     const linked = state.data.plans.find(p => p.key === subject.planKey);
     const status = subjectState(subject,responsible);
+    const flags=subjectFlags(subject);
     const nameCell = node('th'); nameCell.scope = 'row';
     const name = button(subject.name, () => {
       if(root.querySelector('.ta-subject-group.ta-editing')){notify('Nejdřív uložte nebo zrušte rozpracované přiřazení.',true);return;}
@@ -455,7 +461,7 @@ export async function showTeachers(view, records, initialPlanKey) {
     }, 'ta-row-link');
     name.dataset.subjectDetails='';name.title=subject.name;
     name.setAttribute('aria-expanded','false');name.setAttribute('aria-controls',detail.id);
-    nameCell.append(name,node('small',[subject.code,subject.year].filter(Boolean).join(' · '),'ta-subject-meta'));
+    nameCell.append(name,node('small',[subject.code,subject.year,flags.seminar?'Seminář':'',flags.mvop?'MVOP':''].filter(Boolean).join(' · '),'ta-subject-meta'));
     const program = node('td');program.append(node('span',subject.program.toUpperCase(),`ta-badge ta-program-${subject.program}`));
     const grade = node('td', `${subject.grade}.`);
     const teacherCell = node('td'), planCell = node('td');
@@ -539,7 +545,9 @@ export async function showTeachers(view, records, initialPlanKey) {
         const cell = node('th', title); cell.scope = 'col'; row.append(cell);
       }
       head.append(row); table.append(head); wrapper.append(table);
-      top.append(create); panel.append(top, wrapper, empty); content.append(panel);
+      top.append(create);
+      if(key==='subjects'){const sync=button('Doplnit karty',()=>post({action:'syncSubjectCards'},{message:'Karty byly propojeny.'}),'ta-button ta-secondary');sync.title='Založit prázdné karty pro dosud nepropojené předměty';top.append(sync);}
+      panel.append(top, wrapper, empty); content.append(panel);
       return table;
     }
     panel.append(create, top, grid, empty);

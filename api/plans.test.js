@@ -46,12 +46,12 @@ test('Veřejné API vrací pouze zveřejněné plány bez UID a oprávnění k �
   let profile={active:true,role:'teacher'};
   const handler=createPlansHandler(()=>({
    auth:{verifyIdToken:async token=>{if(token==='invalid')throw Error('invalid');return {uid:'teacher',email:'teacher@ssps.cz',email_verified:true,firebase:{sign_in_provider:'password'}};}},
-   db:{doc:()=>({get:async()=>({data:()=>profile})}),collection:()=>({get:async()=>({docs:[{data:()=>({...sample,ownerUids:['secret-owner'],privateMetadata:'hidden'})}]})})}
+   db:{doc:()=>({get:async()=>({data:()=>profile})}),collection:name=>({get:async()=>({docs:name==='plans'?[{id:'p',data:()=>({...sample,subjectId:'s_public',ownerUids:['secret-owner'],privateMetadata:'hidden'})}]:name==='subject_catalog'?[{id:'s_public',data:()=>({name:'Testovací předmět (seminář)',responsibleTeacherId:'t_private',revision:7,privateField:'hidden'})}]:[{id:'t_private',data:()=>({name:'Testovací garant',email:'private@ssps.cz',authUid:'private-uid'})}]})})}
   }));
   async function invoke(method,cookie){const result={headers:{},setHeader(k,v){this.headers[k]=v;},status(s){this.code=s;return this;},json(data){this.data=data;return this;}};await handler({method,headers:{...(cookie?{cookie:'planovna_session='+cookie}:{}),origin:'https://planovna.example'}},result);return result;}
   for(const cookie of [undefined,'invalid']){
    const response=await invoke('GET',cookie);assert.equal(response.code,200);assert.equal(response.data.role,'visitor');assert.equal(response.data.uid,undefined);
-   assert.deepEqual(Object.keys(response.data.records[0]).sort(),['canEdit','plan','program','revision']);assert.equal(response.data.records[0].canEdit,false);
+   assert.deepEqual(Object.keys(response.data.records[0]).sort(),['canEdit','plan','program','revision','subjectInfo']);assert.equal(response.data.records[0].canEdit,false);assert.deepEqual(response.data.records[0].subjectInfo,{name:'Testovací předmět (seminář)',responsibleTeacherName:'Testovací garant',flags:{seminar:true,mvop:false}});assert(!JSON.stringify(response.data).includes('private@ssps.cz'));assert(!JSON.stringify(response.data).includes('private-uid'));
    assert.equal((await invoke('PUT',cookie)).code,401);
   }
   const teacher=await invoke('GET','valid');assert.equal(teacher.data.role,'teacher');assert.equal(teacher.data.records[0].canEdit,false);assert.equal(teacher.data.records[0].ownerUids,undefined);

@@ -36,6 +36,14 @@ Zdrojový rozpis některé třídy a obory sdružuje do jednoho řádku, ale ne�
 
 První import dodaného souboru 11. 12. 2026 založil 63 kontaktů a 177 oborových předmětů, z toho 36 propojených s existujícími kartami. U 21 předmětů je shoda více kandidátů. Dalších 15 existujících karet zůstává nabízeno k ručnímu propojení. V přehledu se tak zobrazuje 192 položek předmětů. E-maily zůstaly prázdné a žádná pozvánka nebyla odeslána.
 
+## Karty plánů a typ předmětu
+
+Ve správě předmětů tlačítko **Doplnit karty** vytvoří prázdné karty pro předměty, které žádnou nemají. Převezme název, obor, ročník a školní rok z evidence; témata a hodiny nechá prázdné. Stávající obsah plánů nepřepisuje. Vytvoří i evidenční záznamy pro dosavadní samostatné karty a ověří vzájemné vazby `subject_catalog.planKey`, `subject_plan_links` a `plans.subjectId`. Opakované spuštění neduplikuje karty. Při přerušení lze operaci zopakovat.
+
+Odpovědný učitel se na kartě a v detailu načítá z evidence učitelů. Oprávnění `ownerUids` odpovídá účtu jediného garanta; předměty bez garanta nebo bez připojeného účtu nemají učitelského vlastníka. Operace neaktivuje účty ani nerozesílá pozvánky.
+
+Příznaky `subject_catalog.flags.seminar` a `.mvop` se při prvním doplnění odvodí z názvu předmětu (VOPM i MVOP → MVOP). Správce je mění checkboxy v detailu plánu přes **Uložit typ předmětu**, případně ve formuláři evidence. Explicitní odebrání příznaku se při příští synchronizaci zachová. Filtr **Druh předmětu** je dostupný v přehledu každého oboru i ročníku. Veřejný API výstup obsahuje pouze název, jméno garanta a příznaky, žádné kontakty ani účty učitelů. Změny příznaků vyžadují správce a aktuální revizi; obsah plánu ani MCP je nemohou přepsat.
+
 ## Provoz a zabezpečení
 
 `GET/POST /api/teachers` vyžaduje aktivní profil správce ve `teachers/<uid>`. Server kontroluje přesný původ POST, JSON, uzavřené schéma, revizi a oprávnění znovu uvnitř transakcí. Firestore klientům dál zakazuje přímé čtení i zápis. E-mail a účet lze spojit nejvýše s jedním kontaktem. E-mail již připojeného účtu nelze v evidenci přepsat.

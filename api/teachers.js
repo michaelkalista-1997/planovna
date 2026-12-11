@@ -1,6 +1,7 @@
+export const maxDuration=300;
 import {services,identity,isAdmin} from '../auth/server.js';
 import {sendPasswordSetupEmail} from '../auth/invitation-mail.js';
-import {RegistryError,listRegistry,saveTeacher,saveSubject,inviteTeacher,previewTeachingImport,importTeachingCsv} from '../auth/registry-server.js';
+import {RegistryError,listRegistry,saveTeacher,saveSubject,inviteTeacher,previewTeachingImport,importTeachingCsv,setSubjectFlags,synchronizeSubjectCards} from '../auth/registry-server.js';
 export function createTeachersHandler(getServices=services,sendEmail=sendPasswordSetupEmail){
  return async function handler(req,res){
   res.setHeader('Cache-Control','no-store');const reply=(status,data)=>res.status(status).json(data);
@@ -17,6 +18,8 @@ export function createTeachersHandler(getServices=services,sendEmail=sendPasswor
    if(req.method==='GET')return reply(200,await listRegistry(db));
    const {action,...args}=req.body||{};
    switch(action){
+    case 'setSubjectFlags':return reply(200,await setSubjectFlags(db,user,args));
+    case 'syncSubjectCards':if(Object.keys(args).length)return reply(422,{error:'Neplatná pole požadavku.'});return reply(200,await synchronizeSubjectCards(db,user));
     case 'saveTeacher':return reply(200,await saveTeacher(db,auth,user,args));
     case 'saveSubject':return reply(200,await saveSubject(db,user,args));
     case 'inviteTeacher':return reply(200,await inviteTeacher(db,auth,user,args,email=>sendEmail(auth,email)));

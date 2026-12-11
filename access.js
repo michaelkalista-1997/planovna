@@ -53,7 +53,7 @@ async function saveShared(program,plan) {
     const result=await response.json();if(!response.ok)throw new Error(result.error);return result;
   })() : await requestApi("plans",{method:"PUT",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({program,plan,revision})});
-  sharedPlans.set(key,{program,plan:structuredClone(plan),revision:result.revision,canEdit:true});
+  sharedPlans.set(key,{...sharedPlans.get(key),program,plan:structuredClone(plan),revision:result.revision,canEdit:true});
 }
 
 function showPasswordLogin() {

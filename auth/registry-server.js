@@ -1,3 +1,5 @@
+import {subjectFlags} from './subject-flags.js';
+import {validateRecord} from './plans.js';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {isAdmin} from './server.js';
 import {parseTeachingCsv,matchTeachingPlans} from './teaching-csv.js';
@@ -17,7 +19,7 @@ function emailAddress(v){const e=text(v,254).toLowerCase();if(e&&!/^[a-z0-9.!#$%
 function schoolYear(v){text(v,9);if(v&&(!/^\d{4}\/\d{4}$/.test(v)||Number(v.slice(5))!==Number(v.slice(0,4))+1))fail('Školní rok zadejte například 2026/2027.');return v;}
 async function admin(db,user,tx){const r=db.doc('teachers/'+user.uid);if(!isAdmin((await(tx?tx.get(r):r.get())).data()))fail('Vyžadována aktivní role správce.',403);}
 function teacherView(doc){const d=doc.data();return{id:doc.id,name:d.name,email:d.email||'',authUid:d.authUid||null,revision:d.revision,active:d.active!==false,invitationStatus:d.invitationStatus||null,invitedAt:d.invitedAt||null,invitationAttemptAt:d.invitationAttemptAt||null};}
-function subjectView(doc){const d=doc.data();return{id:doc.id,name:d.name,program:d.program,grade:d.grade,year:d.year||'',code:d.code||'',classes:d.classes||[],candidateTeacherIds:d.candidateTeacherIds||[],teachingTeacherIds:Array.isArray(d.teachingTeacherIds)?d.teachingTeacherIds:null,responsibleTeacherId:d.responsibleTeacherId||null,planKey:d.planKey||null,revision:d.revision};}
+function subjectView(doc){const d=doc.data();return{id:doc.id,name:d.name,program:d.program,grade:d.grade,year:d.year||'',code:d.code||'',classes:d.classes||[],candidateTeacherIds:d.candidateTeacherIds||[],flags:subjectFlags(d),teachingTeacherIds:Array.isArray(d.teachingTeacherIds)?d.teachingTeacherIds:null,responsibleTeacherId:d.responsibleTeacherId||null,planKey:d.planKey||null,revision:d.revision};}
 function fromPlan(r,teachers=[]){const p=r.plan,k=r.program+'_'+p.id,t=r.ownerUids?.length===1?teachers.find(t=>t.authUid===r.ownerUids[0]):null;return{id:'plan_'+k,name:p.name,program:r.program,grade:p.grade,year:p.year||'',code:p.code||'',classes:[],candidateTeacherIds:[],teachingTeacherIds:null,responsibleTeacherId:t?.id||null,planKey:k,revision:0};}
 function audit(db,tx,user,action,values){tx.create(db.collection('registry_history').doc(),{action,actorUid:user.uid,at:stamp(),...values});}
 
@@ -67,7 +69,7 @@ export async function saveTeacher(db,auth,user,args){
  return{teacher:teacherView(await ref.get())};
 }
 export async function saveSubject(db,user,args){
- closed(args,['id','revision','name','program','grade','year','code','classes','responsibleTeacherId','planKey']);
+ closed(args,['id','revision','name','program','grade','year','code','classes','responsibleTeacherId','planKey','flags']);
  const subjectId=args.id??fresh('s'),expected=rev(args.revision);
  if(!key(subjectId)||!['it','kb','gym'].includes(args.program)||!Number.isInteger(args.grade)||args.grade<1||args.grade>4)fail('Zkontrolujte obor a ročník předmětu.');
  const name=text(args.name,160,true),code=text(args.code,40),year=schoolYear(args.year);
@@ -86,7 +88,8 @@ export async function saveSubject(db,user,args){
    if(p.program!==args.program||p.plan.grade!==args.grade||year&&p.plan.year&&p.plan.year!==year)fail('Karta musí odpovídat oboru, ročníku a školnímu roku předmětu.');
    if(links.get(next)?.subjectId&&links.get(next).subjectId!==subjectId||p.subjectId&&p.subjectId!==subjectId)fail('Tato karta už patří jinému předmětu v evidenci.',409);}
   if(old&&old!==next&&plans.get(old).data()?.subjectId&&plans.get(old).data().subjectId!==subjectId)conflict();
-  tx.set(ref,{name,code,program:args.program,grade:args.grade,year,classes,candidateTeacherIds:before?.candidateTeacherIds||[],...(Array.isArray(before?.teachingTeacherIds)?{teachingTeacherIds:before.teachingTeacherIds,teachingSource:before.teachingSource||'csv'}:{}),responsibleTeacherId:args.responsibleTeacherId,planKey:next,revision:expected+1,updatedAt:stamp()});
+  const flags=args.flags===undefined?subjectFlags(before||{name}):checkedFlags(args.flags);
+  tx.set(ref,{name,flags,code,program:args.program,grade:args.grade,year,classes,candidateTeacherIds:before?.candidateTeacherIds||[],...(Array.isArray(before?.teachingTeacherIds)?{teachingTeacherIds:before.teachingTeacherIds,teachingSource:before.teachingSource||'csv'}:{}),responsibleTeacherId:args.responsibleTeacherId,planKey:next,revision:expected+1,updatedAt:stamp()});
   if(old&&old!==next){if(plans.get(old).exists)tx.update(db.doc('plans/'+old),{ownerUids:[],subjectId:null,responsibleTeacherId:null});tx.set(db.doc('subject_plan_links/'+old),{subjectId:null});}
   if(next){tx.set(db.doc('subject_plan_links/'+next),{subjectId});tx.update(db.doc('plans/'+next),{subjectId,responsibleTeacherId:args.responsibleTeacherId,ownerUids:teacher?.authUid?[teacher.authUid]:[]});}
   audit(db,tx,user,'saveSubject',{subjectId,previousTeacherId:before?.responsibleTeacherId||null,responsibleTeacherId:args.responsibleTeacherId});
@@ -151,7 +154,7 @@ export async function importTeachingCsv(db,user,args){
   for(const s of parsed.subjects){const {sid,before}=subjects.get(s.key),p=matches.get(s.key)||null;if(before){if(!Array.isArray(before.teachingTeacherIds))tx.update(db.doc('subject_catalog/'+sid),{teachingTeacherIds:s.teachingTeacherKeys,teachingSource:'csv',revision:before.revision+1,updatedAt:stamp()});preserved++;continue;}
    if(p&&(!plans.get(p)?.exists||links.get(p)?.subjectId&&links.get(p).subjectId!==sid))conflict();
    const owned=p&&plans.get(p).data().ownerUids?.length>0,responsible=owned?null:s.responsibleTeacherKey||null,t=teachers.get(responsible);
-   tx.create(db.doc('subject_catalog/'+sid),{name:s.name,code:s.code,program:s.program,grade:s.grade,year:s.year,classes:s.classes,candidateTeacherIds:s.candidateTeacherKeys,teachingTeacherIds:s.teachingTeacherKeys,teachingSource:'csv',responsibleTeacherId:responsible,planKey:p,revision:1,source:'csv',updatedAt:stamp()});
+   tx.create(db.doc('subject_catalog/'+sid),{name:s.name,code:s.code,program:s.program,grade:s.grade,year:s.year,classes:s.classes,flags:subjectFlags(s),candidateTeacherIds:s.candidateTeacherKeys,teachingTeacherIds:s.teachingTeacherKeys,teachingSource:'csv',responsibleTeacherId:responsible,planKey:p,revision:1,source:'csv',updatedAt:stamp()});
    if(p){tx.set(db.doc('subject_plan_links/'+p),{subjectId:sid});tx.update(db.doc('plans/'+p),{subjectId:sid,responsibleTeacherId:responsible,...(!owned?{ownerUids:t?.authUid?[t.authUid]:[]}: {})});}addedSubjects++;
   }
   audit(db,tx,user,'importCsv',{addedTeachers,addedSubjects,preserved});
@@ -185,4 +188,76 @@ export async function backfillTeachingAssignments(db,user,{csv,year}) {
   updated=changes.length;if(updated)audit(db,tx,user,'backfillTeachingAssignments',{updated,preserved,unmatched});
  });
  return {updated,preserved,unmatched};
+}
+
+function checkedFlags(flags){
+ closed(flags,['seminar','mvop']);
+ if(typeof flags.seminar!=='boolean'||typeof flags.mvop!=='boolean')fail('Příznaky předmětu musí být zaškrtnutí ano/ne.');
+ return {seminar:flags.seminar,mvop:flags.mvop};
+}
+export async function setSubjectFlags(db,user,args){
+ closed(args,['id','revision','seminar','mvop']);
+ if(!key(args.id))fail('Neplatný předmět.');
+ const flags=checkedFlags({seminar:args.seminar,mvop:args.mvop}),expected=rev(args.revision),ref=db.doc('subject_catalog/'+args.id);
+ return db.runTransaction(async tx=>{
+  await admin(db,user,tx);const before=(await tx.get(ref)).data();
+  if(!before||before.revision!==expected)conflict();
+  tx.update(ref,{flags,revision:expected+1,updatedAt:stamp()});audit(db,tx,user,'setSubjectFlags',{subjectId:args.id,flags});
+  return {flags,revision:expected+1};
+ });
+}
+export function subjectInfoForPlan(record,subjects,teachers,administrator=false){
+ const subject=subjects.get(record.subjectId);
+ if(!subject)return null;
+ const person=teachers.get(subject.responsibleTeacherId);
+ return {name:subject.name,responsibleTeacherName:person?.name||null,flags:subjectFlags(subject),
+  ...(administrator?{id:record.subjectId,revision:subject.revision}:{})};
+}
+function emptySubjectPlan(subject,planId){
+ return validateRecord({program:subject.program,revision:1,plan:{id:planId,custom:true,allowEmptyTerms:true,grade:subject.grade,name:subject.name,code:subject.code||subject.program.toUpperCase(),
+  type:'work',summary:'',link:'',year:subject.year||'',date:'',approval:'',weekly:'',terms:['',''],rows:[]}}).plan;
+}
+export async function synchronizeSubjectCards(db,user,{dryRun=false}={}){
+ await admin(db,user);const registry=await listRegistry(db);
+ const totals={createdPlans:0,linkedSubjects:0,updatedOwners:0,initializedFlags:0,unchanged:0};
+ async function syncOne(source){
+  const proposedId='u'+randomUUID();
+  const result=await db.runTransaction(async tx=>{
+   await admin(db,user,tx);
+   const ref=db.doc('subject_catalog/'+source.id),snapshot=await tx.get(ref);
+   const subject=snapshot.exists?snapshot.data():source;
+   const k=subject.planKey||subject.program+'_'+proposedId,planRef=db.doc('plans/'+k),planSnap=await tx.get(planRef);
+   const linkRef=db.doc('subject_plan_links/'+k),link=(await tx.get(linkRef)).data();
+   const person=subject.responsibleTeacherId?(await tx.get(db.doc('teacher_directory/'+subject.responsibleTeacherId))).data():null;
+   if(subject.responsibleTeacherId&&!person)fail('Odpovědný učitel chybí v evidenci.',409);
+   if(link?.subjectId&&link.subjectId!==source.id)conflict();
+   if(planSnap.exists&&planSnap.data().subjectId&&planSnap.data().subjectId!==source.id)conflict();
+   if(subject.planKey&&!planSnap.exists)fail('Propojená karta chybí. Opravte přiřazení předmětu.',409);
+   if(!subject.planKey&&planSnap.exists)conflict();
+   const flags=subjectFlags(subject),owners=person?.authUid?[person.authUid]:[];
+   const prior=planSnap.data();
+   const created=!planSnap.exists,ownerChanged=!created&&JSON.stringify([...(prior.ownerUids||[])].sort())!==JSON.stringify(owners);
+   const initialized=!subject.flags,linked=!snapshot.exists||!subject.planKey;
+   const planChanged=created||ownerChanged||prior.subjectId!==source.id||prior.responsibleTeacherId!==(subject.responsibleTeacherId||null);
+   const counts={createdPlans:Number(created),linkedSubjects:Number(linked),updatedOwners:Number(ownerChanged),initializedFlags:Number(initialized),unchanged:Number(!planChanged&&!initialized&&!linked)};
+   if(dryRun)return counts;
+   if(!snapshot.exists){
+    const {id,...fields}=subject;
+    tx.create(ref,{...fields,flags,planKey:k,revision:1,updatedAt:stamp()});
+   }else if(initialized||linked)tx.update(ref,{flags,planKey:k,revision:subject.revision+1,updatedAt:stamp()});
+   if(!link?.subjectId)tx.set(linkRef,{subjectId:source.id});
+   const metadata={subjectId:source.id,responsibleTeacherId:subject.responsibleTeacherId||null,ownerUids:owners};
+   if(created)tx.create(planRef,{program:subject.program,plan:emptySubjectPlan(subject,proposedId),revision:1,...metadata});
+   else if(planChanged)tx.update(planRef,metadata);
+   if(planChanged||initialized||linked)audit(db,tx,user,'synchronizeSubjectCard',{subjectId:source.id,planKey:k,created});
+   return counts;
+  });
+  return result;
+ }
+ // Bound concurrency while keeping each subject/card relationship transactional.
+ for(let offset=0;offset<registry.subjects.length;offset+=8){
+  const results=await Promise.all(registry.subjects.slice(offset,offset+8).map(syncOne));
+  for(const result of results)for(const name of Object.keys(totals))totals[name]+=result[name];
+ }
+ return {...totals,message:`Karty propojeny. Nové plány: ${totals.createdPlans}, doplněná propojení: ${totals.linkedSubjects}.`};
 }
