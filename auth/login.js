@@ -5,6 +5,7 @@ const message = form.querySelector(".login-error");
 const note = form.querySelector(".login-note");
 const submit = form.querySelector("[type=submit]");
 const reset = form.querySelector("#reset");
+if(new URLSearchParams(location.search).get("invitation")==="1") form.querySelector(".lead").textContent="Vítejte v Plánovně. Přihlaste se školním e-mailem a nově nastaveným heslem. Při prvním přístupu případně potvrďte ověření školní adresy.";
 
 const messages = {
   "auth/invalid-credential": "Nesprávný e-mail nebo heslo.",

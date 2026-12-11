@@ -218,3 +218,6 @@ dialog::backdrop { background: #05080cbb; backdrop-filter: blur(6px); }
   *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
   .program-card:hover, .card:hover, .skill-tag:hover, .card:hover .cover canvas { transform: none; }
 }
+
+.subject-admin-link {font:500 12px var(--mono);color:var(--muted);padding:10px 0;text-decoration:underline;text-underline-offset:4px}
+.subject-admin-link:hover {color:var(--accent)}

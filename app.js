@@ -162,7 +162,12 @@ function route(){
   let hash=location.hash.slice(1);
   if(firebasePlans && (hash==="navrhy"||/^navrhy-[a-f0-9-]{36}$/.test(hash))){import("./auth/drafts.js").then(m=>m.showDrafts(view));return;}
   if(firebasePlans && hash==="mcp"){import("./auth/connections.js").then(m=>m.showConnections(view));return;}
-  if(hash==="ucitele"&&firebaseAdmin){import("./auth/teachers.js").then(m=>m.showTeachers(view,Array.from(sharedPlans.values())));return;}
+  if(/^ucitele(?:\?plan=(?:it|kb|gym)_(?:[0-8]|u[0-9a-f-]{36}))?$/.test(hash)&&firebaseAdmin){
+    document.body.classList.remove("directory");nav.replaceChildren();
+    document.querySelector("#crumb").textContent="Učitelé a předměty";
+    document.title="Učitelé a předměty · Plánovna";
+    import("./auth/teachers.js").then(m=>{if(location.hash.slice(1)===hash)m.showTeachers(view,Array.from(sharedPlans.values()),hash.split("?plan=")[1]);});return;
+  }
   if (/^(prehled|plan-[0-8]|rocnik-[1-4])$/.test(hash)) {
     hash="obor/it"+(hash==="prehled"?"":"/"+hash);
     history.replaceState(null,"","#"+hash);
@@ -197,6 +202,11 @@ function route(){
       if(catalog) catalog.insertAdjacentHTML("beforebegin",programSkills(programId));
       else view.insertAdjacentHTML("beforeend",programSkills(programId));
     }
+  }
+  if(selected&&firebaseAdmin){
+    const link=document.createElement("a");link.className="subject-admin-link";
+    link.href="#ucitele?plan="+programId+"_"+selected.id;link.textContent="Správa předmětu";
+    view.querySelector(".heading")?.append(link);
   }
   if(!administrator){
     view.querySelectorAll(".new-plan,#all,.return-link[href*='novy']").forEach(node=>node.remove());

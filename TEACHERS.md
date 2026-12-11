@@ -1,0 +1,50 @@
+# Učitelé, předměty a pozvánky
+
+Správce otevře **Správce → Učitelé a předměty**. Přístup k evidenci i všem změnám ověřuje server; návštěvníci ani běžní učitelé evidenci neuvidí.
+
+## Běžná práce
+
+1. V části **Učitelé** vyhledejte člověka a rozbalte **Upravit kontakt**. Doplňte potvrzený e-mail `@ssps.cz` a uložte jej. Adresy se neodvozují ze jmen.
+2. Tlačítkem **Poslat pozvánku** vytvoříte nebo připojíte osobní účet a odešlete e-mail Firebase s odkazem pro nastavení hesla. Heslo si nastaví příjemce; správce jej nezná. Stávající heslo se nepřepisuje. U již existujícího účtu jde o odkaz pro obnovu hesla.
+3. Učitel se přihlásí e-mailem a novým heslem. Pokud Firebase zatím nemá školní adresu ověřenou, přihlašovací stránka vyžádá její ověření e-mailem. Veřejná registrace a další přihlašovací metody zůstávají vypnuté.
+4. V části **Předměty** vyberte právě jednoho odpovědného učitele a propojenou kartu plánu. Kartu lze otevřít také přímo a použít **Správa předmětu**.
+
+Odpovědnost platí pro celý předmět v daném oboru, ročníku a školním roce. Kontakt lze přiřadit i bez e-mailu; přístup k úpravám vznikne až po připojení účtu. Nové učitele a předměty lze přidávat ručně. Jedna karta plánu může být propojená s jedním záznamem předmětu.
+
+Změna garanta transakčně nahradí vlastníka karty. Původní učitel ztratí právo ukládat a navrhovat či schvalovat změny přes MCP. Správce nadále pracuje se všemi plány. Rozpracovaný návrh nepřepisuje zveřejněný plán a dál vyžaduje schválení ve webu.
+
+## Import CSV
+
+Část **Import CSV** nejprve zobrazí náhled; zápis vyžaduje samostatné potvrzení. Import nic nerozesílá a nezakládá přihlašovací účty. Soubor ani seznam kontaktů se neukládají do veřejného repozitáře.
+
+- Podporován je CSV s oddělovačem středník, uvozovkami a českými hlavičkami dodaného školního exportu.
+- Obor se odvodí z konkrétních tříd: A/B/C → IT, K → KB, GA/GB/GC/GD → GYM. Oblast „IT“ nebo „Příbuzný“ není totožná s oborem vzdělání. Z jednoho řádku proto může vzniknout více oborových předmětů.
+- Jediný uvedený hlavní učitel se předvyplní. Shodné kandidáty správce rozhodne ručně. Rozdělení vyučujících mezi třídami se neodhaduje.
+- Karty se propojují konzervativně podle oboru, ročníku, roku a názvu, s normalizací prefixu VOPM a přípon I/II. Nejasné názvy a synonyma zůstanou k ručnímu propojení.
+- Import aktualizované ruční kontakty a přiřazení nepřepisuje. Opakování téhož souboru je idempotentní. Již existující vlastník plánu se podle jména v souboru nemění.
+- Předmět bez propojené karty je pouze v evidenci. Import nevytváří prázdné veřejné tematické plány.
+
+První import dodaného souboru 11. 12. 2026 založil 63 kontaktů a 177 oborových předmětů, z toho 36 propojených s existujícími kartami. U 21 předmětů je shoda více kandidátů. Dalších 15 existujících karet zůstává nabízeno k ručnímu propojení. V přehledu se tak zobrazuje 192 položek předmětů. E-maily zůstaly prázdné a žádná pozvánka nebyla odeslána.
+
+## Provoz a zabezpečení
+
+`GET/POST /api/teachers` vyžaduje aktivní profil správce ve `teachers/<uid>`. Server kontroluje přesný původ POST, JSON, uzavřené schéma, revizi a oprávnění znovu uvnitř transakcí. Firestore klientům dál zakazuje přímé čtení i zápis. E-mail a účet lze spojit nejvýše s jedním kontaktem. E-mail již připojeného účtu nelze v evidenci přepsat.
+
+Kolekce `teacher_directory` obsahuje kontakty, `subject_catalog` odpovědnost a propojení na karty, `teacher_email_keys`, `teacher_uid_links` a `subject_plan_links` zajišťují jedinečnost. `registry_history` zaznamenává administrátorské operace. Autorizační `teachers/<uid>` zůstává oddělený od kontaktu. `plans.ownerUids` je odvozené přiřazení s nejvýše jedním vlastníkem; neměňte jej přímo starým CLI, protože by se evidence rozešla s oprávněními.
+
+Pozvánky používají existující serverový účet `planovna-vercel@planovna-a6290.iam.gserviceaccount.com` a serverové OAuth volání Firebase `accounts:sendOobCode`. API klíč omezený na webové domény se pro serverové odesílání nepoužívá. Není potřeba další poštovní služba ani SMTP heslo. Standardní šablonu pro obnovení hesla a název aplikace spravuje Firebase Console → Authentication → Templates. Text e-mailu a jeho doručení podléhají šabloně, limitům a filtrům Firebase a příjemce; stav „odesláno“ znamená přijetí požadavku Firebase, nikoli potvrzení doručení do schránky.
+
+Serverový účet má navíc úzkou projektovou roli `projects/planovna-a6290/roles/planovnaTeacherInvites` s právy:
+
+- `firebaseauth.users.create`
+- `firebaseauth.users.sendEmail`
+
+Dosavadní právo čtení účtů zůstává. Role pro pozvánky neobsahuje mazání účtů ani přímou změnu hesel. Nevzniká nový tajný klíč a proměnné Vercelu se nemění. Pro nové nasazení je nutné tuto roli vytvořit a přiřadit ke skutečnému serverovému účtu; konfigurace Firebase projektu zůstává `planovna-a6290`.
+
+Odesílání je omezené na 30 pokusů za hodinu pro projekt a minimálně minutu mezi pozvánkami stejnému kontaktu. Stav odesílání má desetiminutovou rezervaci pro bezpečné opakování po výpadku. Selhání poskytovatele se uloží; kontakt, již založený účet a jeho přiřazení zůstávají zachované pro opakování. Akční odkazy a vygenerované počáteční heslo se neukládají do databáze, neposílají správci a nelogují.
+
+## Ověření a nasazení
+
+`npm test` ověřuje administrátorskou ochranu, jedinečnost kontaktů a karet, převod oprávnění pro IT/KB/GYM, konflikty revizí, souběžné pozvánky, selhání poskytovatele, chybné CSV a opakovaný import. Reálné doručení se ověří první pozvánkou na adresu, kterou správce skutečně doplní; testy ani import automaticky nekontaktují učitele.
+
+Pracovní větev je `vercel-firebase-auth`. Push spouští testy a nasazení na `https://planovna.vercel.app`. Po nasazení ověřte veřejný přehled, odmítnutí nepřihlášeného `GET /api/teachers`, správcovský přehled, uložení kontaktu a přiřazení. Kód a kontaktní data se nasazují odděleně: návrat verze webu nemaže záznamy ve Firestore.

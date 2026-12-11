@@ -109,7 +109,7 @@ async function startAccess() {
       label.textContent=firebaseAdmin?"Správa všech plánů":"Úpravy přiřazených předmětů";
       links.append(label);
       for(const [href,text] of [["#navrhy","Návrhy AI"],["#mcp","Připojení AI"],
-        ...(firebaseAdmin?[["#ucitele","Přiřazení učitelů"]]:[])]){
+        ...(firebaseAdmin?[["#ucitele","Učitelé a předměty"]]:[])]){
         const link=document.createElement("a");link.href=href;link.textContent=text;links.append(link);
       }
       const logout=document.querySelector(".mast nav #logout");

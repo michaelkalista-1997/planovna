@@ -1,5 +1,9 @@
 # Předávka pro Rodneyho McKaye: Plánovna na Vercelu s Firebase Authentication
 
+## Evidence učitelů a předmětů
+
+Nová administrace, import školního CSV, jediný garant předmětu a pozvánky k vytvoření hesla jsou popsané v [TEACHERS.md](TEACHERS.md). Nahrazují původní formulář s více e-maily a ruční zakládání účtů ve Firebase konzoli.
+
 ## Aktuální veřejné čtení
 
 Plánovna na Vercelu umožňuje veřejné prohlížení zveřejněných plánů bez přihlášení. GET /api/plans vrací návštěvníkům pouze program, plán, revizi a canEdit false. Firebase UID, seznamy vlastníků, návrhy a historie se veřejně nevydávají. Middleware propouští jen potřebné statické soubory a veřejný čtecí endpoint. Zápis, schválení návrhu, přiřazení učitelů a přístup MCP dál vyžadují své dosavadní ověření.

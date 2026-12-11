@@ -1,33 +1,30 @@
 import {services,identity,isAdmin} from '../auth/server.js';
-export default async function handler(req,res) {
- res.setHeader('Cache-Control','no-store');
- const reply=(status,data)=>res.status(status).json(data);
- if(!['GET','POST'].includes(req.method))return reply(405,{error:'Nepovolená metoda.'});
- if(req.method==='POST'&&req.headers.origin!==process.env.PLANOVNA_ORIGIN)return reply(403,{error:'Nepovolený původ.'});
- try {
-  const {db,auth}=services();let user;
-  try {user=await identity(req,auth);}catch{return reply(401,{error:'Přihlaste se ověřeným školním účtem.'});}
-  const adminRef=db.doc('teachers/'+user.uid);
-  if(!isAdmin((await adminRef.get()).data()))return reply(403,{error:'Vyžadována role správce.'});
-  if(req.method==='GET') {
-   const docs=await db.collection('teachers').get();const teachers=[];
-   for(const doc of docs.docs){const account=await auth.getUser(doc.id).catch(()=>null);if(account)teachers.push({uid:doc.id,email:account.email,active:doc.data().active===true});}
-   return reply(200,{teachers});
+import {sendPasswordSetupEmail} from '../auth/invitation-mail.js';
+import {RegistryError,listRegistry,saveTeacher,saveSubject,inviteTeacher,previewTeachingImport,importTeachingCsv} from '../auth/registry-server.js';
+export function createTeachersHandler(getServices=services,sendEmail=sendPasswordSetupEmail){
+ return async function handler(req,res){
+  res.setHeader('Cache-Control','no-store');const reply=(status,data)=>res.status(status).json(data);
+  if(!['GET','POST'].includes(req.method))return reply(405,{error:'Nepovolená metoda.'});
+  if(req.method==='POST'){
+   if(req.headers.origin!==process.env.PLANOVNA_ORIGIN)return reply(403,{error:'Nepovolený původ.'});
+   if((req.headers['content-type']||'').split(';')[0].trim().toLowerCase()!=='application/json')return reply(415,{error:'Vyžadován formát JSON.'});
+   if(Number(req.headers['content-length']||0)>400000||JSON.stringify(req.body??{}).length>400000)return reply(413,{error:'Import je příliš velký.'});
   }
-  const {program,id,emails,expectedOwnerUids}=req.body||{};
-  if(!['it','kb','gym'].includes(program)||!/^([0-8]|u[0-9a-f-]{36})$/.test(String(id))||!Array.isArray(emails)||emails.length>30||!emails.every(e=>typeof e==='string'&&/^[^@\s]+@ssps\.cz$/i.test(e))||!Array.isArray(expectedOwnerUids)||!expectedOwnerUids.every(x=>typeof x==='string'))return reply(422,{error:'Zkontrolujte předmět a školní e-maily.'});
-  const owners=[];
-  for(const email of new Set(emails.map(e=>e.toLowerCase()))){const account=await auth.getUserByEmail(email).catch(()=>null);if(!account||account.disabled)return reply(422,{error:'Účet '+email+' nejdřív založte ve Firebase Authentication.'});owners.push(account.uid);}
-  const ref=db.doc('plans/'+program+'_'+id);
-  await db.runTransaction(async tx=>{
-   const admin=await tx.get(adminRef),plan=await tx.get(ref);
-   if(!isAdmin(admin.data()))throw Error('forbidden');
-   if(!plan.exists)throw Error('conflict');
-   const before=[...(plan.data().ownerUids||[])].sort(),expected=[...expectedOwnerUids].sort();
-   if(JSON.stringify(before)!==JSON.stringify(expected))throw Error('conflict');
-   tx.update(ref,{ownerUids:owners});
-   for(const uid of owners)tx.set(db.doc('teachers/'+uid),{active:true},{merge:true});
-  });
-  return reply(200,{ownerUids:owners});
- }catch(e){return reply(e.message==='conflict'?409:e.message==='forbidden'?403:503,{error:e.message==='conflict'?'Přiřazení se mezitím změnilo. Obnovte stránku.':'Změnu se nepodařilo uložit.'});}
+  try{
+   const {db,auth}=getServices();let user;
+   try{user=await identity(req,auth);}catch{return reply(401,{error:'Přihlaste se ověřeným školním účtem.'});}
+   if(!isAdmin((await db.doc('teachers/'+user.uid).get()).data()))return reply(403,{error:'Vyžadována role správce.'});
+   if(req.method==='GET')return reply(200,await listRegistry(db));
+   const {action,...args}=req.body||{};
+   switch(action){
+    case 'saveTeacher':return reply(200,await saveTeacher(db,auth,user,args));
+    case 'saveSubject':return reply(200,await saveSubject(db,user,args));
+    case 'inviteTeacher':return reply(200,await inviteTeacher(db,auth,user,args,email=>sendEmail(auth,email)));
+    case 'previewImport':return reply(200,await previewTeachingImport(db,user,args));
+    case 'importCsv':return reply(200,await importTeachingCsv(db,user,args));
+    default:return reply(422,{error:'Neznámá operace evidence. Obnovte stránku.'});
+   }
+  }catch(e){return reply(e instanceof RegistryError?e.status:503,{error:e instanceof RegistryError?e.message:'Evidenci se nepodařilo načíst nebo uložit. Zkuste to později.'});}
+ };
 }
+export default createTeachersHandler();
