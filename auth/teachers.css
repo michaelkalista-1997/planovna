@@ -171,3 +171,17 @@ body:has(.teachers-admin) #view { padding-top: 16px; }
   .teachers-admin .ta-metric { padding: 12px; gap: 5px; }
   .teachers-admin .ta-table-scroll { max-height: 75vh; }
 }
+
+.teachers-admin .ta-heading .ta-lead { display: none; }
+.teachers-admin .ta-heading .ta-metrics { margin: 0; border: 0; background: transparent; }
+.teachers-admin .ta-heading .ta-metric { padding: 4px 16px; }
+.teachers-admin .ta-heading .ta-metric strong { font-size: 21px; }
+.teachers-admin .ta-heading .ta-metric span { font-size: 11px; max-width: 105px; }
+.teachers-admin .ta-toolbar > .ta-secondary { margin-bottom: 12px; padding: 9px 12px; }
+.teachers-admin .ta-teacher-row > * { height: 42px; padding-block: 5px; }
+@media (max-width: 1000px) {
+  .teachers-admin .ta-heading { flex-wrap: wrap; }
+  .teachers-admin .ta-heading .ta-metrics { width: 100%; }
+  .teachers-admin .ta-heading .ta-metric { padding-inline: 8px; }
+  .teachers-admin .ta-toolbar > .ta-secondary { margin-bottom: 0; }
+}

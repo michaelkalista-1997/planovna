@@ -124,9 +124,10 @@ export async function showTeachers(view, records, initialPlanKey) {
   notice.setAttribute('role', 'status');
   notice.setAttribute('aria-live', 'polite');
   notice.setAttribute('aria-atomic', 'true');
-  const reload = button('Načíst aktuální stav', () => { if (active() && !state.busy) load(); }, 'ta-button ta-secondary');
+  const reload = button('Obnovit', () => { if (active() && !state.busy) load(); }, 'ta-button ta-secondary');
+  reload.setAttribute('aria-label', 'Načíst aktuální stav');
   const noticeRow = node('div', undefined, 'ta-notice-row');
-  noticeRow.append(notice, reload);
+  noticeRow.append(notice);
   const toolbar = node('div', undefined, 'ta-toolbar');
   const tabs = node('div', undefined, 'ta-tabs');
   tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Část správy');
@@ -143,14 +144,17 @@ export async function showTeachers(view, records, initialPlanKey) {
   for (const [value, label] of [['all','Všichni učitelé'], ['missing-email','Chybí e-mail'], ['connected','Účet připojen'], ['unassigned','Bez předmětu'], ['not-invited','Pozvánka neodeslána'], ['failed','Pozvánka selhala']]) option(teacherStatus, value, label);
   teacherStatus.addEventListener('change', filter);
   toolbar.prepend(tabs);
+  toolbar.append(reload);
   const content = node('div', undefined, 'ta-content');
-  root.append(back, heading, metrics, toolbar, noticeRow, content);
+  heading.replaceChildren(intro, metrics);
+  root.append(heading, toolbar, noticeRow, content);
   let searchable = [], resultLabels = new Map(), subjectCards = new Map(), teacherCards = new Map();
   let importFile, importYear, previewButton, importButton, previewArea;
 
   function notify(message, error = false) {
     if (!active()) return;
     notice.textContent = message;
+    noticeRow.hidden = message === 'Databáze je aktuální.';
     notice.dataset.tone = error ? 'error' : 'normal';
     notice.setAttribute('role', error ? 'alert' : 'status');
   }
