@@ -185,3 +185,15 @@ body:has(.teachers-admin) #view { padding-top: 16px; }
   .teachers-admin .ta-heading .ta-metric { padding-inline: 8px; }
   .teachers-admin .ta-toolbar > .ta-secondary { margin-bottom: 0; }
 }
+/* Keep teacher identity visible while narrow screens scroll across columns. */
+.teachers-admin .ta-teacher-row > th { position: sticky; left: 0; z-index: 1; }
+.teachers-admin .ta-teacher-table thead th:first-child { left: 0; z-index: 2; }
+.teachers-admin .ta-search { margin-bottom: 0; }
+@media (max-width: 700px) {
+  .teachers-admin .ta-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+  .teachers-admin .ta-toolbar .ta-tabs, .teachers-admin .ta-toolbar .ta-search { grid-column: 1 / -1; }
+  .teachers-admin .ta-toolbar .ta-search, .teachers-admin .ta-toolbar .ta-status-filter { font-size: 0; gap: 0; }
+  .teachers-admin .ta-toolbar .ta-search input { margin-top: 0; }
+  .teachers-admin .ta-toolbar > .ta-secondary { align-self: end; height: 43px; }
+  .teachers-admin .ta-section-heading:has(+ .ta-table-scroll) > h2 { display: none; }
+}
