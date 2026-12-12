@@ -87,6 +87,62 @@
     }, {passive: true});
   }
 
+  // User-supplied Czech translations; rotate without screen-reader interruptions.
+  const quotes=[
+    ['Nemůžeš projít!','Gandalf','Pán prstenů'],
+    ['Můj milášku.','Glum','Pán prstenů'],
+    ['I ten nejmenší může změnit běh budoucnosti.','Galadriel','Pán prstenů'],
+    ['Na tomto světě je dobro, pane Frodo. A stojí za to za něj bojovat.','Sam','Pán prstenů'],
+    ['Neunesu ho za vás. Ale vás unesu!','Sam','Pán prstenů'],
+    ['Před nikým se neklaňte.','Aragorn','Pán prstenů'],
+    ['Nikdo jen tak nevkráčí do Mordoru.','Boromir','Pán prstenů'],
+    ['A co druhá snídaně?','Smíšek','Pán prstenů'],
+    ['Šel bych s tebou až na konec.','Aragorn','Pán prstenů'],
+    ['Nikdy mě nenapadlo, že zemřu po boku elfa.','Gimli','Pán prstenů'],
+    ['Ať tě provází Síla.','Han Solo','Star Wars'],
+    ['Dělej, nebo nedělej. Žádné zkoušení.','Yoda','Star Wars'],
+    ['Ne. Já jsem tvůj otec.','Darth Vader','Star Wars'],
+    ['Nikdy mi neříkej, jaké mám šance.','Han Solo','Star Wars'],
+    ['Pomoz mi, Obi-Wane Kenobi. Jsi má jediná naděje.','Leia','Star Wars'],
+    ['Tihle droidi nejsou ti, které hledáte.','Obi-Wan Kenobi','Star Wars'],
+    ['Je to past!','admirál Ackbar','Star Wars'],
+    ['Tvoje nedostatečná víra mě znepokojuje.','Darth Vader','Star Wars'],
+    ['Já vím.','Han Solo, na Leiino „Miluju tě“','Star Wars'],
+    ['Mám z toho špatný pocit.','Hláška, která se vrací napříč ságou','Star Wars'],
+    ['Jsi čaroděj, Harry.','Hagrid','Harry Potter'],
+    ['Vždycky.','Severus Snape','Harry Potter'],
+    ['Slavnostně přísahám, že jsem připraven ke každé špatnosti.','Heslo Pobertova plánku','Harry Potter'],
+    ['Neplecha ukončena.','Heslo Pobertova plánku','Harry Potter'],
+    ['Je to Leviósa, ne Leviosá!','Hermiona','Harry Potter'],
+    ['Dobby je svobodný skřítek!','Dobby','Harry Potter'],
+    ['Není dobré utápět se ve snech a zapomínat žít.','Brumbál','Harry Potter'],
+    ['I v těch nejtemnějších časech najdeš štěstí, když nezapomeneš rozsvítit.','Brumbál','Harry Potter'],
+    ['Ti, kdo nás milují, nás doopravdy nikdy neopustí.','Sirius Black','Harry Potter'],
+    ['Tohle kouzlo jsem vždycky chtěla použít.','profesorka McGonagallová','Harry Potter'],
+    ['Jediné, o čem musíme rozhodnout, je, jak naložíme s časem, který nám byl dán.','Gandalf','Pán prstenů · Společenstvo Prstenu']
+  ];
+  const quote=document.querySelector('#footer-quote');
+  if(quote){
+    const author=document.querySelector('#footer-quote-author'),world=document.querySelector('#footer-quote-world');
+    const counter=document.querySelector('#footer-quote-count'),pause=document.querySelector('#footer-quote-pause');
+    let index=0,paused=false,timer;
+    function advance(){
+      index=(index+1)%quotes.length;
+      const [text,person,story]=quotes[index];
+      quote.textContent=`„${text}“`;author.textContent=`— ${person}`;world.textContent=story;
+      counter.textContent=`${index+1} / ${quotes.length}`;
+      if(!reducedMotion.matches)quote.parentElement.animate([{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'ease-out'});
+    }
+    function schedule(){clearInterval(timer);if(!paused&&!document.hidden)timer=setInterval(advance,20000);}
+    pause.addEventListener('click',()=>{
+      paused=!paused;pause.setAttribute('aria-pressed',String(paused));
+      const label=paused?'Pokračovat v citátech':'Pozastavit citáty';
+      pause.setAttribute('aria-label',label);pause.title=label;pause.textContent=paused?'▶':'Ⅱ';schedule();
+    });
+    document.querySelector('#footer-quote-next').addEventListener('click',()=>{advance();schedule();});
+    document.addEventListener('visibilitychange',schedule);schedule();
+  }
+
   // An optional, untimed puzzle. It never reads or modifies plans or accounts.
   const game=document.querySelector('#byte-break');
   if(game){
