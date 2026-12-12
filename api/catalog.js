@@ -1,9 +1,9 @@
 import {services} from '../auth/server.js';
-import {readCatalog,publicCatalog,backupCatalog} from '../auth/catalog.js';
+import {readCatalog,publicCatalog,backupCatalog,boundedRead} from '../auth/catalog.js';
 export function createCatalogHandler(getServices=services){return async function handler(req,res){
  if(!['GET','HEAD'].includes(req.method))return res.status(405).json({error:'Nepovolená metoda.'});
  let result;
- try{result=publicCatalog(await readCatalog(getServices().db));}
+ try{const db=getServices().db;result=publicCatalog(await boundedRead(db,()=>readCatalog(db)));}
  catch{result=await backupCatalog();}
  // This endpoint always returns public records, regardless of cookies.
  res.setHeader('Cache-Control','public, max-age=30');

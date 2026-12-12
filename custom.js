@@ -95,9 +95,9 @@ function customEditor(existing, initialGrade) {
   async function persist(record) {
     const id=inputValue(form,"program");
     try {
-      await saveShared(id,record);
+      const saved=await saveShared(id,record);
       if(!form.isConnected) return false;
-      status.textContent=JSON.stringify(collect())===JSON.stringify(record)?"Uloženo pro návštěvníky.":"Novější změny čekají na uložení.";
+      status.textContent=JSON.stringify(collect())===JSON.stringify(record)?saved.published===false?"Uloženo v databázi, zveřejnění čeká na obnovu služby.":"Uloženo pro návštěvníky.":"Novější změny čekají na uložení.";
       if(existing){
         view.querySelector("h1").textContent=record.name;
         decorateSubjectTitle(record);

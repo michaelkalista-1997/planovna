@@ -142,7 +142,7 @@ function editor(plan){
     if(!form.reportValidity()) return;
     saveButton.disabled=true;
     const snapshot=structuredClone(plan);
-    try {await saveShared(programId,snapshot);if(form.isConnected) update(JSON.stringify(snapshot)===JSON.stringify(plan)?"Uloženo pro návštěvníky":"Novější změny čekají na uložení");}
+    try {const saved=await saveShared(programId,snapshot);if(form.isConnected) update(JSON.stringify(snapshot)===JSON.stringify(plan)?saved.published===false?"Uloženo v databázi, zveřejnění čeká na obnovu služby":"Uloženo pro návštěvníky":"Novější změny čekají na uložení");}
     catch(error){if(form.isConnected) update(error.message);}
     finally {saveButton.disabled=false;}
   };

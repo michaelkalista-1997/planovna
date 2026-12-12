@@ -276,4 +276,6 @@ Uložení plánu aktualizuje katalog jednotlivě. Schválení návrhu AI publiku
 
 Při nedostupnosti databáze se zobrazí jednoznačně označená starší záloha z `plans.json` (44 plánů), případně poslední veřejná kopie uložená v daném prohlížeči. Záloha nemá oprávnění k úpravám, UID ani kontakty. Záložní režim se jednou za minutu pokouší obnovit živé čtení, aniž ruší aktuální prohlížení. Po obnově kvóty se katalog vytvoří automaticky při prvním čtení. Živou databázi ani původní plány oprava nemaže a nenahrazuje zálohou.
 
+Čtení pro veřejný katalog a načítání plánů mají třísekundový limit a po chybě kvóty krátkou prodlevu proti opakovaným pokusům. Dlouhé automatické retry Firestore SDK tak nezablokují HTTP odpověď. Uživatelské zápisy se tímto limitem neobalují, aby se neoznamovalo neúspěšné uložení u stále běžící transakce.
+
 Ruční změny plánů či přiřazení přes staré CLI obcházejí publikační cestu; po takové změně spusťte `refreshCatalog(db)` se serverovým oprávněním. Placený tarif ani fakturace se touto opravou nezapínají.

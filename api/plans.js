@@ -4,7 +4,7 @@ import {allowedTeacher} from '../auth/policy.js';
 import {validateRecord} from '../auth/plans.js';
 import {isGuarantor,planMembership} from '../auth/plan-membership.js';
 import {preparePlanRegistration} from '../auth/plan-registration.js';
-import {readCatalog,backupCatalog,publishSavedPlan} from '../auth/catalog.js';
+import {readCatalog,backupCatalog,publishSavedPlan,boundedRead} from '../auth/catalog.js';
 export function createPlansHandler(getServices=services,loadCatalog=readCatalog) {
   return async function handler(req,res) {
     res.setHeader('Cache-Control','no-store');
@@ -19,11 +19,11 @@ export function createPlansHandler(getServices=services,loadCatalog=readCatalog)
       if(token) {
         try {const candidate=await auth.verifyIdToken(token,true);if(allowedTeacher(candidate))user=candidate;} catch {}
       }
-      if(user)profile=(await db.doc('teachers/'+user.uid).get()).data();
+      if(user)profile=(await (req.method==='GET'?boundedRead(db,()=>db.doc('teachers/'+user.uid).get()):db.doc('teachers/'+user.uid).get())).data();
       const active=profile?.active===true;
       const admin=active&&isAdmin(profile);
       if(req.method==='GET') {
-        const {records,subjects,teachers}=await loadCatalog(db);
+        const {records,subjects,teachers}=await boundedRead(db,()=>loadCatalog(db));
         return reply(200,{...(active?{uid:user.uid}:{}),role:admin?'admin':active?'teacher':'visitor',records:records.map(data=>{
           const record=validateRecord(data);
           return {program:record.program,plan:record.plan,revision:record.revision,subjectInfo:subjectInfoForPlan(data,subjects,teachers,admin),

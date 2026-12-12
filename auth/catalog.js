@@ -5,6 +5,15 @@ import {subjectInfoForPlan} from './registry-server.js';
 
 const path='server_cache/catalog';
 const schema=2;
+const cooldown=new WeakMap();
+// Deadline only for reads/cache bootstrapping, never for user data mutations.
+export async function boundedRead(db,read,{timeoutMs=3000}={}){
+ if((cooldown.get(db)||0)>Date.now())throw Error('database-cooldown');
+ let timer;
+ try{return await Promise.race([Promise.resolve().then(read),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('database-timeout')),timeoutMs);})]);}
+ catch(error){if(error.code===8||error.code===4||error.message==='database-timeout')cooldown.set(db,Date.now()+30000);throw error;}
+ finally{clearTimeout(timer);}
+}
 const pick=(data,keys)=>Object.fromEntries(keys.filter(k=>data[k]!==undefined).map(k=>[k,data[k]]));
 const planData=data=>({...validateRecord(pick(data,['program','plan','revision'])),...pick(data,['subjectId','responsibleTeacherId','ownerUids'])});
 const subjectData=data=>pick(data,['name','program','grade','revision','responsibleTeacherId','teachingTeacherIds','flags','planKey','year','code','classes','candidateTeacherIds','teachingSource']);

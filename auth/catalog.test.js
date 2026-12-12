@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {readCatalog,refreshCatalog,publishPlan,publishRegistryChange,publicCatalog,backupCatalog} from './catalog.js';
+import {readCatalog,refreshCatalog,publishPlan,publishRegistryChange,publicCatalog,backupCatalog,boundedRead} from './catalog.js';
 import {createCatalogHandler} from '../api/catalog.js';
 import {createPlansHandler} from '../api/plans.js';
 const sample=JSON.parse(await readFile(new URL('../plans.json',import.meta.url)))[0];
@@ -52,4 +52,10 @@ test('registry changes publish only affected subjects, owners and names without 
  let catalog=await readCatalog(f.db);assert.deepEqual(catalog.records[0].ownerUids,['new-owner']);assert.equal(publicCatalog(catalog).records[0].subjectInfo.responsibleTeacherName,'Přejmenovaný učitel');
  f.records.get('subject_catalog/s').flags.mvop=false;f.stats.scans=0;
  await publishRegistryChange(f.db,{subjectId:'s'});assert.equal(f.stats.scans,0);catalog=await readCatalog(f.db);assert.equal(publicCatalog(catalog).records[0].subjectInfo.flags.mvop,false);
+});
+test('slow reads fail over promptly and cooldown prevents retry storms',async()=>{
+ const db={};let calls=0;
+ await assert.rejects(boundedRead(db,()=>{calls++;return new Promise(()=>{});},{timeoutMs:15}),/database-timeout/);
+ await assert.rejects(boundedRead(db,()=>{calls++;return 'unexpected';}),/database-cooldown/);assert.equal(calls,1);
+ assert.equal(await boundedRead({},async()=>42),42);
 });

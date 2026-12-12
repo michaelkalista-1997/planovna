@@ -91,7 +91,8 @@ async function saveShared(program,plan) {
     body:JSON.stringify({program,plan,revision})});
   sharedPlans.set(key,{...sharedPlans.get(key),program,plan:structuredClone(plan),revision:result.revision,canEdit:true,...(teacherAccount()?{isGuarantor:true}: {})});
   publicationMessage=result.published===false?'Změny jsou uložené v databázi, ale zveřejnění katalogu se nepodařilo. Zkuste obnovit stránku později.':'';
-  if(publicationMessage)showAccessMode(false);
+  if(firebasePlans)showAccessMode(false);
+  return result;
 }
 
 function showPasswordLogin() {
