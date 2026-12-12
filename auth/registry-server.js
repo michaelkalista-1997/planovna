@@ -1,4 +1,5 @@
 import {subjectFlags} from './subject-flags.js';
+import {topicStatusForPlan} from './topic-status.js';
 import {validateRecord} from './plans.js';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {isAdmin} from './server.js';
@@ -28,7 +29,7 @@ export async function listRegistry(db){
  const teachers=td.docs.map(teacherView),subjects=sd.docs.map(subjectView),linked=new Set(subjects.map(s=>s.planKey).filter(Boolean)),records=pd.docs.map(d=>d.data());
  for(const r of records)if(!linked.has(r.program+'_'+r.plan.id)&&!subjects.some(s=>s.id==='plan_'+r.program+'_'+r.plan.id))subjects.push(fromPlan(r,teachers));
  return{teachers:teachers.sort((a,b)=>a.name.localeCompare(b.name,'cs')),subjects:subjects.sort((a,b)=>a.program.localeCompare(b.program)||a.grade-b.grade||a.name.localeCompare(b.name,'cs')),
- plans:records.map(r=>({key:r.program+'_'+r.plan.id,program:r.program,id:r.plan.id,name:r.plan.name,grade:r.plan.grade,year:r.plan.year||'',ownerUids:r.ownerUids||[]}))};
+ plans:records.map(r=>({key:r.program+'_'+r.plan.id,program:r.program,id:r.plan.id,name:r.plan.name,grade:r.plan.grade,year:r.plan.year||'',ownerUids:r.ownerUids||[],topicStatus:topicStatusForPlan(r.plan)}))};
 }
 async function accountByEmail(auth,email){
  if(!email)return null;

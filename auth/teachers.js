@@ -1,4 +1,5 @@
 import {subjectFlags} from './subject-flags.js';
+import {topicStatusForPlan} from './topic-status.js';
 import {subjectsTaughtBy,subjectTeachingTeachers} from './teaching-relations.js';
 import {subjectState,subjectPlanOptions,subjectAssignmentPayload} from './subject-table.js';
 const sessions = new WeakMap();
@@ -431,7 +432,7 @@ export async function showTeachers(view, records, initialPlanKey) {
     const row = node('tr', undefined, 'ta-subject-row');
     const detail = node('tr', undefined, 'ta-subject-detail'); detail.hidden = true;
     detail.id = `ta-subject-detail-${++sequence}`;
-    const detailCell = node('td'); detailCell.colSpan = 7; detail.append(detailCell);
+    const detailCell = node('td'); detailCell.colSpan = 8; detail.append(detailCell);
     const responsible = state.data.teachers.find(t => t.id === subject.responsibleTeacherId);
     const linked = state.data.plans.find(p => p.key === subject.planKey);
     const status = subjectState(subject,responsible);
@@ -471,6 +472,11 @@ export async function showTeachers(view, records, initialPlanKey) {
       planText=node('a',linked.name,'ta-plan-link');planText.href=`#obor/${linked.program}/plan-${encodeURIComponent(linked.id)}`;planText.title=linked.name;
     } else planText=node('span',subject.planKey?'Karta není dostupná':'Nepřiřazena','ta-table-muted');
     teacherCell.append(teacherText);planCell.append(planText);
+    const topicsCell=node('td'),topics=linked?.topicStatus||topicStatusForPlan(null);
+    const topicsBadge=node('span',undefined,`ta-topic-status ta-topics-${topics.key}`);
+    topicsBadge.title=topics.description;topicsBadge.setAttribute('aria-label',`Témata: ${topics.label}. ${topics.description}`);
+    const light=node('span',undefined,'ta-topic-light');light.setAttribute('aria-hidden','true');
+    topicsBadge.append(light,document.createTextNode(topics.label));topicsCell.append(topicsBadge);
     const stateCell = node('td');
     const badge=node('span',status.label,`ta-subject-state ta-state-${status.key}`);stateCell.append(badge);
     const actions = node('td'), actionsField=node('fieldset',undefined,'ta-row-actions');
@@ -520,7 +526,7 @@ export async function showTeachers(view, records, initialPlanKey) {
       edit.hidden=false;save.hidden=true;cancel.hidden=true;group.classList.remove('ta-editing');
       badge.textContent=status.label;badge.className=`ta-subject-state ta-state-${status.key}`;edit.focus();
     }
-    row.append(nameCell,program,grade,teacherCell,planCell,stateCell,actions);group.append(row,detail);
+    row.append(nameCell,program,grade,teacherCell,planCell,topicsCell,stateCell,actions);group.append(row,detail);
     searchable.push({tab:'subjects',element:group,subject,statuses:[!subject.responsibleTeacherId&&'missing-teacher',!subject.planKey&&'missing-plan',status.key].filter(Boolean),text:fold([subject.name,subject.program,subject.grade,subject.year,subject.code,...(subject.classes||[]),responsible?.name,linked?.name,...subjectTeachingTeachers(subject,state.data.teachers).map(t=>t.name)].join(' '))});
     return group;
   }
@@ -541,7 +547,7 @@ export async function showTeachers(view, records, initialPlanKey) {
       const table = node('table', undefined, key === 'teachers' ? 'ta-teacher-table' : 'ta-subject-table');
       table.append(node('caption', key === 'teachers' ? 'Kontakty, předměty, účty a pozvánky učitelů' : 'Předměty, obory, ročníky, odpovědní učitelé a propojené plány', 'ta-sr-only'));
       const head = node('thead'), row = node('tr');
-      for (const title of (key === 'teachers' ? ['Učitel', 'Školní e-mail', 'Výuka / garance', 'Účet', 'Pozvánka', 'Akce'] : ['Předmět', 'Obor', 'Ročník', 'Odpovědný učitel', 'Karta plánu', 'Stav', 'Akce'])) {
+      for (const title of (key === 'teachers' ? ['Učitel', 'Školní e-mail', 'Výuka / garance', 'Účet', 'Pozvánka', 'Akce'] : ['Předmět', 'Obor', 'Ročník', 'Odpovědný učitel', 'Karta plánu', 'Témata', 'Stav', 'Akce'])) {
         const cell = node('th', title); cell.scope = 'col'; row.append(cell);
       }
       head.append(row); table.append(head); wrapper.append(table);

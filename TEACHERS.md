@@ -38,6 +38,8 @@ První import dodaného souboru 11. 12. 2026 založil 63 kontaktů a 177 oborov�
 
 ## Karty plánů a typ předmětu
 
+Sloupec **Témata** ve stavové tabulce ukazuje uložený obsah propojené karty: zelená **Vyplněno** znamená témata s názvem a platnými hodinami v obou pololetích, oranžová **Částečně** neúplné údaje nebo témata jen v jednom pololetí, červená **Chybí** žádná pojmenovaná témata nebo nedostupnou kartu. Podrobnost se zobrazí po najetí myší. Stav se počítá při načtení evidence z aktuálních uložených plánů; rozpracované neuložené změny nezahrnuje. Jde o kontrolu vyplnění, nikoli schválení nebo posouzení souladu s ŠVP.
+
 Ve správě předmětů tlačítko **Doplnit karty** vytvoří prázdné karty pro předměty, které žádnou nemají. Převezme název, obor, ročník a školní rok z evidence; témata a hodiny nechá prázdné. Stávající obsah plánů nepřepisuje. Vytvoří i evidenční záznamy pro dosavadní samostatné karty a ověří vzájemné vazby `subject_catalog.planKey`, `subject_plan_links` a `plans.subjectId`. Opakované spuštění neduplikuje karty. Při přerušení lze operaci zopakovat.
 
 Odpovědný učitel se na kartě a v detailu načítá z evidence učitelů. Oprávnění `ownerUids` odpovídá účtu jediného garanta; předměty bez garanta nebo bez připojeného účtu nemají učitelského vlastníka. Operace neaktivuje účty ani nerozesílá pozvánky.

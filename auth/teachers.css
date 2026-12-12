@@ -201,7 +201,10 @@ body:has(.teachers-admin) #view { padding-top: 16px; }
 .teachers-admin .ta-subject-filters { display: flex; flex: 1; gap: 8px; min-width: 390px; }
 .teachers-admin .ta-subject-filters .ta-field { margin: 0; flex: 1; }
 .teachers-admin .ta-toolbar:has(.ta-subject-filters:not([hidden])) .ta-search { width: 240px; }
-.teachers-admin .ta-subject-table { min-width: 1060px; }
+.teachers-admin .ta-subject-table { min-width: 1150px; }
+.teachers-admin .ta-topic-status{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:11px}
+.teachers-admin .ta-topic-light{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor;flex-shrink:0}
+.teachers-admin .ta-topics-complete{color:#c1f98c}.teachers-admin .ta-topics-partial{color:#f7b76b}.teachers-admin .ta-topics-empty{color:#ff8e97}
 .teachers-admin .ta-subject-row > :first-child { max-width: 260px; }
 .teachers-admin .ta-subject-row .ta-row-link { display: block; max-width: 250px; overflow: hidden; text-overflow: ellipsis; }
 .teachers-admin .ta-subject-meta { display: block; color: var(--muted); font: 10px/1.5 var(--mono); font-weight: 400; }

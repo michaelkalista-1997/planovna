@@ -191,6 +191,15 @@ test('registry reads offer 51 virtual plan subjects without materializing or mut
   assert.deepEqual(f.data, before); assert.equal(f.commits.length, 0);
 });
 
+test('registry topic status reflects saved semester content after edits without persisting derived status',async()=>{
+ const f=fixture(),key=seedPlan(f,'gym','u'+randomUUID());
+ const read=async()=> (await listRegistry(f.db)).plans.find(p=>p.key===key).topicStatus.key;
+ assert.equal(await read(),'complete');
+ f.data.get('plans/'+key).plan.rows.pop();assert.equal(await read(),'partial');
+ f.data.get('plans/'+key).plan.rows=[];assert.equal(await read(),'empty');
+ assert.equal(f.data.get('plans/'+key).topicStatus,undefined);assert.equal(f.commits.length,0);
+});
+
 test('every service write requires a current active admin, not a forged user role', async () => {
   for (const operation of ['teacher', 'subject', 'invite', 'import']) for (const profile of [undefined, {active: true, role: 'teacher'}, {active: false, role: 'admin'}]) {
     const f = fixture();
