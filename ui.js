@@ -82,6 +82,36 @@
       const rect = card.getBoundingClientRect();
       card.style.setProperty("--pointer-x", `${event.clientX - rect.left}px`);
       card.style.setProperty("--pointer-y", `${event.clientY - rect.top}px`);
+      card.style.setProperty("--tilt-x", `${(0.5-(event.clientY-rect.top)/rect.height)*3}deg`);
+      card.style.setProperty("--tilt-y", `${((event.clientX-rect.left)/rect.width-0.5)*3}deg`);
     }, {passive: true});
+  }
+
+  // An optional, untimed puzzle. It never reads or modifies plans or accounts.
+  const game=document.querySelector('#byte-break');
+  if(game){
+    const bits=[...game.querySelectorAll('[data-bit]')];
+    const targetLabel=game.querySelector('#byte-target'),valueLabel=game.querySelector('#byte-value');
+    const message=game.querySelector('#byte-message'),scoreLabel=game.querySelector('#byte-score');
+    let target=null,score=0,solved=false;
+    const value=()=>bits.reduce((sum,bit)=>sum+(bit.getAttribute('aria-pressed')==='true'?Number(bit.dataset.bit):0),0);
+    function challenge(){
+      const next=crypto.getRandomValues(new Uint8Array(1))[0];target=next===target?(next+1)%256:next;
+      targetLabel.textContent=String(target);solved=false;message.textContent='';game.classList.remove('byte-solved');
+      for(const bit of bits){bit.setAttribute('aria-pressed','false');bit.querySelector('span').textContent='0';}
+      valueLabel.textContent='0';
+    }
+    game.addEventListener('toggle',()=>{if(game.open&&target===null)challenge();});
+    for(const bit of bits)bit.addEventListener('click',()=>{
+      const enabled=bit.getAttribute('aria-pressed')!=='true';bit.setAttribute('aria-pressed',String(enabled));
+      bit.querySelector('span').textContent=enabled?'1':'0';valueLabel.textContent=String(value());
+      message.textContent='';game.classList.remove('byte-solved');
+    });
+    game.querySelector('#byte-new').addEventListener('click',challenge);
+    game.querySelector('#byte-check').addEventListener('click',()=>{
+      if(value()===target){if(!solved){score++;scoreLabel.textContent=String(score);solved=true;}
+        message.textContent='Byte sedí. Dobrá práce! Zkusíte další výzvu?';game.classList.add('byte-solved');
+      }else message.textContent=`Ještě kousek. Váš součet je ${value()}, cílem je ${target}.`;
+    });
   }
 })();

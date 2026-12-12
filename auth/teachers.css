@@ -9,7 +9,7 @@
 .teachers-admin *, .teachers-admin *::before, .teachers-admin *::after { box-sizing: border-box; }
 .teachers-admin [hidden] { display: none !important; }
 .teachers-admin .ta-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin: 10px 0 30px; }
-.teachers-admin .ta-kicker { color: var(--accent, #c1f98c); font: 11px/1.6 var(--mono, monospace); letter-spacing: .13em; margin: 0 0 12px; }
+.teachers-admin .ta-kicker { color: var(--accent, #ffe24a); font: 11px/1.6 var(--mono, monospace); letter-spacing: .13em; margin: 0 0 12px; }
 .teachers-admin h1 { margin: 0; font-size: clamp(30px, 3.5vw, 46px); letter-spacing: -.045em; }
 .teachers-admin .ta-lead { max-width: 62ch; color: var(--muted, #a4afbd); font-size: 14px; line-height: 1.7; margin: 14px 0 0; }
 .teachers-admin .ta-admin-badge { border: 1px solid var(--ta-line); border-radius: 6px; background: var(--ta-soft); padding: 8px 11px; color: var(--muted); font: 11px/1.5 var(--mono, monospace); white-space: nowrap; }
@@ -21,7 +21,7 @@
 .teachers-admin .ta-toolbar { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--ta-line); }
 .teachers-admin .ta-tabs { display: flex; gap: 5px; flex-wrap: wrap; padding: 5px; border: 1px solid var(--ta-line); border-radius: 10px; background: var(--inset, #0e141b); }
 .teachers-admin .ta-tab { background: transparent; color: var(--muted); border: 1px solid transparent; font-size: 12px; padding: 10px 16px; }
-.teachers-admin .ta-tab[aria-pressed="true"] { background: #c1f98c12; color: var(--accent); border-color: #c1f98c35; }
+.teachers-admin .ta-tab[aria-pressed="true"] { background: #ffe24a12; color: var(--accent); border-color: #ffe24a35; }
 .teachers-admin .ta-tab:hover { background: #ffffff08; color: var(--ink); }
 .teachers-admin .ta-search { width: min(320px, 100%); }
 .teachers-admin .ta-search input { margin-top: 6px; padding-left: 13px; }
@@ -30,7 +30,7 @@
 .teachers-admin select { min-height: 43px; padding-right: 28px; }
 .teachers-admin input[readonly] { color: var(--muted); border-style: dashed; background: #ffffff03; }
 .teachers-admin input::file-selector-button { border: 1px solid #ffffff20; border-radius: 5px; background: #ffffff09; color: var(--ink); padding: 6px 10px; margin-right: 12px; font: inherit; cursor: pointer; }
-.teachers-admin :is(button, input, select, summary, a):focus-visible { outline: 2px solid var(--accent, #c1f98c); outline-offset: 4px; }
+.teachers-admin :is(button, input, select, summary, a):focus-visible { outline: 2px solid var(--accent, #ffe24a); outline-offset: 4px; }
 .teachers-admin button { cursor: pointer; }
 .teachers-admin button:disabled { cursor: not-allowed; opacity: .46; transform: none; }
 .teachers-admin fieldset:disabled { opacity: .65; }
@@ -47,9 +47,9 @@
 .teachers-admin .ta-result-count { color: var(--muted); font: 11px/1.6 var(--mono, monospace); margin: 0; }
 .teachers-admin .ta-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
 .teachers-admin .ta-card { min-width: 0; padding: 24px; border: 1px solid var(--ta-line); border-radius: 12px; background: linear-gradient(140deg, #1a232b55, transparent 70%), var(--surface, #141a22); scroll-margin-top: 24px; }
-.teachers-admin .ta-card:focus { outline: 2px solid #c1f98c90; outline-offset: 5px; }
+.teachers-admin .ta-card:focus { outline: 2px solid #ffe24a90; outline-offset: 5px; }
 .teachers-admin .ta-card-top { display: flex; align-items: center; gap: 13px; margin-bottom: 16px; }
-.teachers-admin .ta-avatar { display: grid; place-items: center; flex: 0 0 43px; width: 43px; height: 43px; border-radius: 9px; color: var(--accent); border: 1px solid #c1f98c28; background: #c1f98c08; font: 500 13px var(--mono, monospace); }
+.teachers-admin .ta-avatar { display: grid; place-items: center; flex: 0 0 43px; width: 43px; height: 43px; border-radius: 9px; color: var(--accent); border: 1px solid #ffe24a28; background: #ffe24a08; font: 500 13px var(--mono, monospace); }
 .teachers-admin .ta-identity { min-width: 0; }
 .teachers-admin .ta-email { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 4px 0 0; overflow-wrap: anywhere; }
 .teachers-admin .ta-badge { display: inline-block; font: 10px/1.5 var(--mono, monospace); padding: 4px 8px; border-radius: 5px; border: 1px solid #ffffff1b; color: var(--muted); background: #ffffff04; }
@@ -60,7 +60,7 @@
 .teachers-admin .ta-subject-link:hover { color: var(--accent); background: #ffffff03; }
 .teachers-admin .ta-hint { color: var(--muted); font-size: 12px; line-height: 1.65; font-weight: 400; margin: 8px 0; overflow-wrap: anywhere; }
 .teachers-admin .ta-field .ta-hint { font-size: 11px; margin: 0; }
-.teachers-admin .ta-create { border: 1px dashed #c1f98c44; border-radius: 10px; background: #c1f98c04; }
+.teachers-admin .ta-create { border: 1px dashed #ffe24a44; border-radius: 10px; background: #ffe24a04; }
 .teachers-admin .ta-create > summary, .teachers-admin .ta-editor > summary { cursor: pointer; color: var(--accent); font: 500 12px/1.6 var(--mono, monospace); padding: 17px 20px; }
 .teachers-admin .ta-create[open] > summary { border-bottom: 1px solid var(--ta-line); }
 .teachers-admin .ta-create > form { padding: 22px; }
@@ -86,7 +86,7 @@
 .teachers-admin .ta-import-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr); align-items: start; gap: 20px; }
 .teachers-admin .ta-preview:not(:empty) { margin-top: 28px; border-top: 1px solid var(--ta-line); padding-top: 24px; }
 .teachers-admin .ta-preview-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 24px; }
-.teachers-admin .ta-preview-counts > div { background: #c1f98c06; border: 1px solid #c1f98c22; border-radius: 8px; padding: 16px; }
+.teachers-admin .ta-preview-counts > div { background: #ffe24a06; border: 1px solid #ffe24a22; border-radius: 8px; padding: 16px; }
 .teachers-admin .ta-preview-counts strong { display: block; font: 500 24px/1.4 var(--mono, monospace); color: var(--accent); }
 .teachers-admin .ta-preview-counts span { color: var(--muted); font-size: 11px; }
 .teachers-admin .ta-preview-section { padding-top: 16px; border-top: 1px solid var(--ta-line); margin-top: 16px; }
@@ -121,7 +121,7 @@ body:has(.teachers-admin) #view { padding-top: 16px; }
 .teachers-admin .ta-table-email { white-space: nowrap; font-size: 12px; }
 .teachers-admin .ta-table-muted { color: var(--muted); font-size: 12px; }
 .teachers-admin .ta-count-button { min-width: 32px; border: 1px solid #ffffff20; padding: 3px 8px; background: transparent; color: var(--accent); font: 500 12px var(--mono); }
-.teachers-admin .ta-count-button:hover { background: #c1f98c12; }
+.teachers-admin .ta-count-button:hover { background: #ffe24a12; }
 .teachers-admin .ta-row-actions { display: flex; gap: 6px; white-space: nowrap; }
 .teachers-admin .ta-row-actions .ta-button { padding: 5px 9px; font-size: 11px; }
 .teachers-admin :is(.ta-teacher-table, .ta-subject-table) .ta-badge { padding: 3px 7px; white-space: nowrap; }
@@ -134,7 +134,7 @@ body:has(.teachers-admin) #view { padding-top: 16px; }
 .teachers-admin .ta-invite-sending { color: #f7ce89; }
 .teachers-admin .ta-invite-sending::before { background: #f7ce89; }
 .teachers-admin .ta-invite-date { display: block; color: var(--muted); font: 10px/1.4 var(--mono); margin-top: 2px; }
-.teachers-admin :is(.ta-teacher-detail, .ta-subject-detail) > td { padding: 0; border-bottom: 1px solid #c1f98c30; background: #19232c; }
+.teachers-admin :is(.ta-teacher-detail, .ta-subject-detail) > td { padding: 0; border-bottom: 1px solid #ffe24a30; background: #19232c; }
 .teachers-admin :is(.ta-teacher-detail-content, .ta-subject-detail-content) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; padding: 20px; }
 .teachers-admin :is(.ta-teacher-detail, .ta-subject-detail) .ta-editor { border: 0; }
 .teachers-admin :is(.ta-teacher-detail, .ta-subject-detail) .ta-editor > summary { padding-top: 0; }
@@ -212,7 +212,7 @@ body:has(.teachers-admin) #view { padding-top: 16px; }
 .teachers-admin .ta-subject-row > td:nth-child(4), .teachers-admin .ta-subject-row > td:nth-child(5) { min-width: 170px; max-width: 230px; }
 .teachers-admin .ta-subject-row > td:nth-child(4) > span { white-space: nowrap; }
 .teachers-admin .ta-plan-link { display: block; max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.teachers-admin .ta-program-it { color: #c1f98c; border-color: #c1f98c40; }
+.teachers-admin .ta-program-it { color: #ffe24a; border-color: #ffe24a40; }
 .teachers-admin .ta-program-kb { color: #c5b7ff; border-color: #c5b7ff40; }
 .teachers-admin .ta-program-gym { color: #f7ce89; border-color: #f7ce8940; }
 .teachers-admin .ta-subject-state { white-space: nowrap; font-size: 11px; color: var(--muted); }
@@ -240,8 +240,8 @@ body:has(.teachers-admin) #view { padding-top: 16px; }
 .teachers-admin .ta-teaching-relations .ta-row-subjects { max-height: 340px; overflow: auto; scrollbar-width: thin; }
 .teachers-admin .ta-subject-teaching { padding-bottom: 20px; margin-bottom: 8px; border-bottom: 1px solid var(--ta-line); }
 .teachers-admin .ta-subject-teaching h3 { font-size: 15px; margin-bottom: 12px; }
-.teachers-admin .ta-person-link { display: inline-block; margin: 0 6px 6px 0; padding: 6px 10px; font-size: 12px; background: #c1f98c0b; border: 1px solid #c1f98c30; color: var(--accent); }
-.teachers-admin .ta-person-link:hover { background: #c1f98c22; color: var(--ink); }
+.teachers-admin .ta-person-link { display: inline-block; margin: 0 6px 6px 0; padding: 6px 10px; font-size: 12px; background: #ffe24a0b; border: 1px solid #ffe24a30; color: var(--accent); }
+.teachers-admin .ta-person-link:hover { background: #ffe24a22; color: var(--ink); }
 .teachers-admin .ta-teaching-guarantor { font-size: 13px; margin-top: 12px; color: var(--muted); }
 @media (min-width: 701px) {
   .teachers-admin .ta-teacher-detail-content { grid-template-columns: minmax(200px,.75fr) minmax(0,1.5fr); }

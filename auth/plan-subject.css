@@ -23,7 +23,7 @@
   border-radius: 5px;
   color: var(--muted, #a4afbd);
 }
-.plan-subject-chip.is-active { color: var(--accent, #c1f98c); border-color: #c1f98c55; background: #c1f98c0a; }
+.plan-subject-chip.is-active { color: var(--accent, #ffe24a); border-color: #ffe24a55; background: #ffe24a0a; }
 .plan-subject-chip-value { font-size: 11px; }
 .plan-subject .plan-subject-option { display: inline-flex; align-items: center; gap: 7px; margin: 0; cursor: pointer; }
 .plan-subject input[type="checkbox"] {
@@ -33,21 +33,21 @@
   flex: 0 0 auto;
   margin: 0;
   padding: 0;
-  accent-color: var(--accent, #c1f98c);
+  accent-color: var(--accent, #ffe24a);
 }
 .plan-subject .plan-subject-save {
   width: auto;
   padding: 7px 11px;
-  border: 1px solid #c1f98c55;
+  border: 1px solid #ffe24a55;
   border-radius: 6px;
-  background: #c1f98c0a;
-  color: var(--accent, #c1f98c);
+  background: #ffe24a0a;
+  color: var(--accent, #ffe24a);
   font: inherit;
   cursor: pointer;
 }
-.plan-subject .plan-subject-save:hover:enabled { background: #c1f98c1b; }
+.plan-subject .plan-subject-save:hover:enabled { background: #ffe24a1b; }
 .plan-subject :disabled { opacity: .55; cursor: not-allowed; }
-.plan-subject input:focus-visible, .plan-subject button:focus-visible { outline: 2px solid var(--accent, #c1f98c); outline-offset: 3px; }
+.plan-subject input:focus-visible, .plan-subject button:focus-visible { outline: 2px solid var(--accent, #ffe24a); outline-offset: 3px; }
 .plan-subject-status { flex: 1 1 100%; color: var(--muted, #a4afbd); }
 .plan-subject-status:empty { display: none; }
 @media (max-width: 600px) {
