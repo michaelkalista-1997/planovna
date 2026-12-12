@@ -38,6 +38,8 @@ První import dodaného souboru 11. 12. 2026 založil 63 kontaktů a 177 oborov�
 
 ## Karty plánů a typ předmětu
 
+Filtr **Stav témat** nabízí všechny předměty, chybějící témata, částečné vyplnění a kompletní plány. Kombinuje se s hledáním, oborem, ročníkem a stavem přiřazení. Při obnově dat zůstává vybraný; přímé otevření konkrétního předmětu z detailu učitele filtry zruší, aby předmět nezůstal skrytý.
+
 Sloupec **Témata** ve stavové tabulce ukazuje uložený obsah propojené karty: zelená **Vyplněno** znamená témata s názvem a platnými hodinami v obou pololetích, oranžová **Částečně** neúplné údaje nebo témata jen v jednom pololetí, červená **Chybí** žádná pojmenovaná témata nebo nedostupnou kartu. Podrobnost se zobrazí po najetí myší. Stav se počítá při načtení evidence z aktuálních uložených plánů; rozpracované neuložené změny nezahrnuje. Jde o kontrolu vyplnění, nikoli schválení nebo posouzení souladu s ŠVP.
 
 Ve správě předmětů tlačítko **Doplnit karty** vytvoří prázdné karty pro předměty, které žádnou nemají. Převezme název, obor, ročník a školní rok z evidence; témata a hodiny nechá prázdné. Stávající obsah plánů nepřepisuje. Vytvoří i evidenční záznamy pro dosavadní samostatné karty a ověří vzájemné vazby `subject_catalog.planKey`, `subject_plan_links` a `plans.subjectId`. Opakované spuštění neduplikuje karty. Při přerušení lze operaci zopakovat.

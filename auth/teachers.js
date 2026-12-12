@@ -155,7 +155,9 @@ export async function showTeachers(view, records, initialPlanKey) {
   for(let grade=1;grade<=4;grade++) option(subjectGrade, String(grade), `${grade}. ročník`);
   const subjectStatus = field(subjectFilters, 'Stav předmětu', {tag:'select'});
   for (const [value, label] of [['all','Všechny stavy'], ['missing-teacher','Chybí učitel'], ['missing-plan','Chybí karta'], ['waiting-account','Čeká na účet'], ['ready','Připraveno']]) option(subjectStatus, value, label);
-  for(const control of [subjectProgram,subjectGrade,subjectStatus]) control.addEventListener('change', filter);
+  const topicStatus = field(subjectFilters, 'Stav témat', {tag:'select'});
+  for(const [value,label] of [['all','Všechny'],['empty','Chybí'],['partial','Částečně'],['complete','Kompletní']]) option(topicStatus,value,label);
+  for(const control of [subjectProgram,subjectGrade,subjectStatus,topicStatus]) control.addEventListener('change', filter);
   toolbar.append(subjectFilters);
   toolbar.prepend(tabs);
   toolbar.append(reload);
@@ -208,7 +210,8 @@ export async function showTeachers(view, records, initialPlanKey) {
       const mismatchedSubject = item.tab === 'subjects' && (
         subjectProgram.value !== 'all' && subjectProgram.value !== item.subject.program ||
         subjectGrade.value !== 'all' && Number(subjectGrade.value) !== item.subject.grade ||
-        subjectStatus.value !== 'all' && !item.statuses.includes(subjectStatus.value));
+        subjectStatus.value !== 'all' && !item.statuses.includes(subjectStatus.value) ||
+        topicStatus.value !== 'all' && topicStatus.value !== item.topicsKey);
       item.element.hidden = !item.text.includes(query) || mismatchedSubject || (item.tab === 'teachers' && teacherStatus.value !== 'all' && !item.statuses.includes(teacherStatus.value));
     }
     const items = searchable.filter(item => item.tab === state.tab);
@@ -226,7 +229,7 @@ export async function showTeachers(view, records, initialPlanKey) {
     if (!active()) return;
     selectTab(kind);
     search.value = ''; state.query[kind] = '';
-    if(kind === 'subjects'){subjectProgram.value='all';subjectGrade.value='all';subjectStatus.value='all';}
+    if(kind === 'subjects'){subjectProgram.value='all';subjectGrade.value='all';subjectStatus.value='all';topicStatus.value='all';}
     else teacherStatus.value='all';
     filter();
     const card = (kind === 'subjects' ? subjectCards : teacherCards).get(id);
@@ -527,7 +530,7 @@ export async function showTeachers(view, records, initialPlanKey) {
       badge.textContent=status.label;badge.className=`ta-subject-state ta-state-${status.key}`;edit.focus();
     }
     row.append(nameCell,program,grade,teacherCell,planCell,topicsCell,stateCell,actions);group.append(row,detail);
-    searchable.push({tab:'subjects',element:group,subject,statuses:[!subject.responsibleTeacherId&&'missing-teacher',!subject.planKey&&'missing-plan',status.key].filter(Boolean),text:fold([subject.name,subject.program,subject.grade,subject.year,subject.code,...(subject.classes||[]),responsible?.name,linked?.name,...subjectTeachingTeachers(subject,state.data.teachers).map(t=>t.name)].join(' '))});
+    searchable.push({tab:'subjects',element:group,subject,topicsKey:topics.key,statuses:[!subject.responsibleTeacherId&&'missing-teacher',!subject.planKey&&'missing-plan',status.key].filter(Boolean),text:fold([subject.name,subject.program,subject.grade,subject.year,subject.code,...(subject.classes||[]),responsible?.name,linked?.name,...subjectTeachingTeachers(subject,state.data.teachers).map(t=>t.name)].join(' '))});
     return group;
   }
   function listPanel(key, title, create) {
