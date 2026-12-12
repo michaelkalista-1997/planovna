@@ -10,7 +10,7 @@ const keys = createRemoteJWKSet(new URL("https://www.googleapis.com/service_acco
 const issuer = "https://securetoken.google.com/" + firebaseConfig.projectId;
 
 const publicFiles=new Set(['/', '/index.html', '/plans.json', '/style.css', '/school.css', '/ui.css', '/ui.js', '/favicon.ico',
-  '/access.js','/app.js','/competencies.js','/course-catalog.js','/custom.js','/export.js',
+  '/access.js','/app.js','/subject-icons.js','/competencies.js','/course-catalog.js','/custom.js','/export.js',
   '/fflate.js','/haxagon.js','/plans.js','/skill-data.js','/source.js','/template.js','/terminal.js','/timeline.js']);
 const open = path => path === loginPath || path === '/login' || path.startsWith('/auth/') ||
   path.startsWith('/brand/') || publicFiles.has(path);
