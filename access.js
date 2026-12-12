@@ -5,6 +5,10 @@ const externalSite=Boolean(pagesSnapshot) || location.hostname.endsWith(".github
 const serverOrigin=externalSite ? window.PLANOVNA_API_ORIGIN || hostedOrigin : location.origin;
 const sharedPlans=new Map();
 let subjectIcons;
+let publishedDegraded=false,publishedMessage='',publicationMessage='';
+const backupKey='planovna-public-backup-v1';
+function safePublishedRecord(r){return {program:r.program,plan:r.plan,revision:r.revision,canEdit:false,
+  subjectInfo:r.subjectInfo?{name:r.subjectInfo.name,responsibleTeacherName:r.subjectInfo.responsibleTeacherName,flags:r.subjectInfo.flags}:null};}
 let firebasePlans=false;
 let firebaseAdmin=false;
 let teacherScope='mine';
@@ -35,12 +39,27 @@ async function readPublishedPlans() {
   subjectIcons??=await import('./subject-icons.js');
   const validate=records=>Promise.all(records.map(async record=>(await import("./auth/plans.js")).validateRecord(record)));
   if(firebaseSite) {
-    const response=await fetch("/api/plans",{credentials:"same-origin",cache:"no-store"});
-    const data=await response.json();
-    if(!response.ok) throw new Error(data.error||"Databázi nelze načíst.");
+    let data;
+    try{
+      const signedIn=document.cookie.split(/;\s*/).some(item=>item.startsWith('planovna_session='));
+      const response=await fetch(signedIn?'/api/plans':'/api/catalog',{credentials:'same-origin',cache:signedIn?'no-store':'default'});
+      data=await response.json();
+      if(!response.ok)throw Error(data.error||'Databázi nelze načíst.');
+    }catch{data={degraded:true,message:'Živá databáze je dočasně nedostupná. Zobrazuje se záložní publikovaná kopie bez možnosti úprav.'};}
     if(data.enabled!==false) {
-      firebasePlans=true;administrator=["admin","teacher"].includes(data.role);firebaseAdmin=data.role==="admin";
-      return {records:await validate(data.records),copy:false};
+      firebasePlans=true;publishedDegraded=data.degraded===true;publishedMessage=publishedDegraded?data.message||'Záložní režim pouze ke čtení.':'';
+      administrator=!publishedDegraded&&['admin','teacher'].includes(data.role);firebaseAdmin=!publishedDegraded&&data.role==='admin';
+      if(publishedDegraded){
+        try{const saved=JSON.parse(localStorage.getItem(backupKey));if(Array.isArray(saved?.records)&&saved.records.length){
+          return {records:(await validate(saved.records)).map(safePublishedRecord),copy:true};
+        }}catch{}
+      }
+      if(Array.isArray(data.records)){
+        const records=await validate(data.records);
+        if(!publishedDegraded)try{localStorage.setItem(backupKey,JSON.stringify({records:records.map(safePublishedRecord)}));}catch{}
+        return {records:publishedDegraded?records.map(safePublishedRecord):records,copy:publishedDegraded};
+      }
+      // No live response and no previously saved copy: use the bundled backup.
     }
     firebasePlans=true;administrator=false;firebaseAdmin=false;
   }
@@ -55,6 +74,11 @@ async function readPublishedPlans() {
 function showAccessMode(copy) {
   const label=firebaseAdmin ? "Správce" : firebasePlans ? (administrator?"Učitel · úpravy pouze jako garant":"Pouze ke čtení") : administrator ? "Správce" : "Pouze ke čtení";
   document.querySelector(".local").textContent=copy ? label+(location.hostname.endsWith(".github.io") ? " · kopie z GitHub Pages" : " · publikovaná kopie") : label;
+  let banner=document.querySelector('#data-availability');
+  if(publishedDegraded||publicationMessage){
+    if(!banner){banner=document.createElement('section');banner.id='data-availability';banner.className='data-availability';banner.setAttribute('role','status');view.before(banner);}
+    banner.textContent=publishedDegraded?`Záložní režim · ${sharedPlans.size} plánů. ${publishedMessage}`:publicationMessage;
+  }else banner?.remove();
 }
 
 async function saveShared(program,plan) {
@@ -66,6 +90,8 @@ async function saveShared(program,plan) {
   })() : await requestApi("plans",{method:"PUT",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({program,plan,revision})});
   sharedPlans.set(key,{...sharedPlans.get(key),program,plan:structuredClone(plan),revision:result.revision,canEdit:true,...(teacherAccount()?{isGuarantor:true}: {})});
+  publicationMessage=result.published===false?'Změny jsou uložené v databázi, ale zveřejnění katalogu se nepodařilo. Zkuste obnovit stránku později.':'';
+  if(publicationMessage)showAccessMode(false);
 }
 
 function showPasswordLogin() {
@@ -101,7 +127,7 @@ async function startAccess() {
   const entry=new URLSearchParams(location.search).has("sprava");
   try {
     if(externalSite && entry) {location.replace(adminUrl+location.hash);return;}
-    if(!externalSite) {
+    if(!externalSite&&!firebaseSite) {
       administrator=(await requestApi("session")).active;
       if(!administrator) {
         if(entry) showPasswordLogin();

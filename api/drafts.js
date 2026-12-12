@@ -1,5 +1,6 @@
 import {services,identity} from '../auth/server.js';
 import {work,saveDraft,reviewDraft,DraftError} from '../auth/drafts-server.js';
+import {publishSavedPlan,invalidateCatalog} from '../auth/catalog.js';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  const reply=(status,data)=>res.status(status).json(data);
@@ -11,6 +12,11 @@ export default async function handler(req,res){
   try{user=await identity(req,auth);}catch{return reply(401,{error:'Přihlaste se ověřeným školním účtem.'});}
   if(req.method==='GET')return reply(200,await work(db,user));
   if(JSON.stringify(req.body).length>400000)return reply(413,{error:'Návrh je příliš rozsáhlý.'});
-  return reply(200,await (req.method==='POST'?reviewDraft(db,user,req.body):saveDraft(db,user,req.body)));
+  const result=await (req.method==='POST'?reviewDraft(db,user,req.body):saveDraft(db,user,req.body));
+  if(result.approved){
+   try{const draft=(await db.doc('plan_drafts/'+req.body.id).get()).data();result.published=await publishSavedPlan(db,draft.program,draft.plan.id);}
+   catch{await invalidateCatalog(db);result.published=false;}
+  }
+  return reply(200,result);
  }catch(error){return reply(error instanceof DraftError?error.status:503,{error:error instanceof DraftError?error.message:'Návrhy nyní nejsou dostupné.'});}
 }

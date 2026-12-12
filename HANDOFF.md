@@ -266,3 +266,14 @@ Role správce se uchovává v serverovém dokumentu `teachers/<uid>` jako `role:
 MCP používá endpoint `/api/mcp` a OAuth discovery s PKCE. Podrobný postup připojení i provozní informace jsou v MCP.md. Ve webu přibyly odkazy Návrhy AI a Připojení AI. Stávající Firebase přihlášení e-mailem a heslem zůstává způsobem ověření učitelů.
 
 AI může číst dostupné podklady a vytvářet návrhy nových plánů nebo změn vlastních předmětů. Správce pracuje se všemi plány. Schválení přes `/api/drafts` je přístupné pouze s Firebase relací webu a kontroluje aktuální přiřazení a revizi. OAuth MCP token sám ke schválení nestačí. Historie schválení se ukládá do plan_history.
+# Obnova dostupnosti 12. 12. 2026
+
+Firestore vrátil `RESOURCE_EXHAUSTED: Quota exceeded`. Před opravou načítal každý přechod ve webu celé kolekce `plans`, `subject_catalog` a `teacher_directory` (447 dokumentů při tehdejších 192 plánech).
+
+`auth/catalog.js` udržuje komprimovaný serverový katalog v `server_cache/catalog`. Běžný GET čte jeden dokument místo tří celých kolekcí; aktivní učitel navíc vždy ověřuje aktuální přístupový profil. Přímé zápisy i schvalování stále kontrolují skutečnou odpovědnost v transakci. Kontakty a e-maily se do katalogu nekopírují. Veřejný `/api/catalog` vrací výhradně veřejná data a může být cachován CDN; `/api/plans` pro přihlášené zůstává `no-store`.
+
+Uložení plánu aktualizuje katalog jednotlivě. Schválení návrhu AI publikuje schválenou kartu; administrátorské změny evidence přepočítají katalog. Pokud následná publikace selže, uložený obsah zůstane v databázi, rozhraní oznámí chybu zveřejnění a katalog se označí k přestavění.
+
+Při nedostupnosti databáze se zobrazí jednoznačně označená starší záloha z `plans.json` (44 plánů), případně poslední veřejná kopie uložená v daném prohlížeči. Záloha nemá oprávnění k úpravám, UID ani kontakty. Záložní režim se jednou za minutu pokouší obnovit živé čtení, aniž ruší aktuální prohlížení. Po obnově kvóty se katalog vytvoří automaticky při prvním čtení. Živou databázi ani původní plány oprava nemaže a nenahrazuje zálohou.
+
+Ruční změny plánů či přiřazení přes staré CLI obcházejí publikační cestu; po takové změně spusťte `refreshCatalog(db)` se serverovým oprávněním. Placený tarif ani fakturace se touto opravou nezapínají.

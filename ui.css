@@ -333,3 +333,4 @@ button,.new-plan,.return-link{border-radius:8px}
 .footer-signoff>span:last-child{white-space:nowrap;align-self:center}
 @media(max-width:900px){.footer-signoff{flex-wrap:wrap}.footer-quotes{flex-basis:100%}.footer-signoff>span:last-child{margin-left:auto}.footer-quote-controls{margin-right:54px}}
 @media(max-width:510px){.footer-quotes{align-items:flex-start;flex-direction:column;gap:12px}.footer-quote-copy blockquote{min-height:5.4em;font-size:12px}.footer-quote-controls{align-self:flex-end}.footer-signoff>span:last-child{display:none}}
+.data-availability{margin:18px 0 0;padding:16px 20px;border:1px solid #ffe24a55;border-radius:10px;background:#ffe24a09;color:#f5e89b;font:12px/1.8 var(--mono);overflow-wrap:anywhere}

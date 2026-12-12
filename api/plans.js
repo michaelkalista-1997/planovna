@@ -4,7 +4,8 @@ import {allowedTeacher} from '../auth/policy.js';
 import {validateRecord} from '../auth/plans.js';
 import {isGuarantor,planMembership} from '../auth/plan-membership.js';
 import {preparePlanRegistration} from '../auth/plan-registration.js';
-export function createPlansHandler(getServices=services) {
+import {readCatalog,backupCatalog,publishSavedPlan} from '../auth/catalog.js';
+export function createPlansHandler(getServices=services,loadCatalog=readCatalog) {
   return async function handler(req,res) {
     res.setHeader('Cache-Control','no-store');
     const reply=(status,data)=>res.status(status).json(data);
@@ -22,10 +23,9 @@ export function createPlansHandler(getServices=services) {
       const active=profile?.active===true;
       const admin=active&&isAdmin(profile);
       if(req.method==='GET') {
-        const [docs,subjectDocs,teacherDocs]=await Promise.all([db.collection('plans').get(),db.collection('subject_catalog').get(),db.collection('teacher_directory').get()]);
-        const subjects=new Map(subjectDocs.docs.map(d=>[d.id,d.data()])),teachers=new Map(teacherDocs.docs.map(d=>[d.id,d.data()]));
-        return reply(200,{...(active?{uid:user.uid}:{}),role:admin?'admin':active?'teacher':'visitor',records:docs.docs.map(d=>{
-          const data=d.data(),record=validateRecord(data);
+        const {records,subjects,teachers}=await loadCatalog(db);
+        return reply(200,{...(active?{uid:user.uid}:{}),role:admin?'admin':active?'teacher':'visitor',records:records.map(data=>{
+          const record=validateRecord(data);
           return {program:record.program,plan:record.plan,revision:record.revision,subjectInfo:subjectInfoForPlan(data,subjects,teachers,admin),
             ...(active&&!admin?planMembership(data,subjects.get(data.subjectId),teachers,user.uid):{}),
             ...(admin?{ownerUids:data.ownerUids||[]}:{}),canEdit:active&&(admin||isGuarantor(data,user.uid))};
@@ -37,8 +37,12 @@ export function createPlansHandler(getServices=services) {
       try {input=validateRecord(req.body);}catch{return reply(422,{error:'Zkontrolujte údaje, ročník, identifikátor a hodiny plánu.'});}
       const {program,plan,revision}=input;
       const result=await writePlan(db,user,input);
-      return reply(200,result);
-    }catch(e){return reply(e.message==='forbidden'||e.message==='unlinked-teacher'?403:e.message==='conflict'?409:503,{error:e.message==='forbidden'?'Tento předmět může upravit pouze garant nebo správce.':e.message==='unlinked-teacher'?'Správce musí nejprve propojit váš účet s evidencí učitelů.':e.message==='conflict'?'Plán se mezitím změnil. Obnovte stránku.':'Databáze nyní není dostupná.'});}
+      const published=await publishSavedPlan(db,program,plan.id);
+      return reply(200,{...result,published});
+    }catch(e){
+      if(req.method==='GET')return reply(200,await backupCatalog());
+      return reply(e.message==='forbidden'||e.message==='unlinked-teacher'?403:e.message==='conflict'?409:503,{error:e.message==='forbidden'?'Tento předmět může upravit pouze garant nebo správce.':e.message==='unlinked-teacher'?'Správce musí nejprve propojit váš účet s evidencí učitelů.':e.message==='conflict'?'Plán se mezitím změnil. Obnovte stránku.':'Živá databáze je dočasně nedostupná. Změny nebyly uloženy. Zkuste to později.'});
+    }
   }
 }
 export default createPlansHandler();

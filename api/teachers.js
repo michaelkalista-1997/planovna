@@ -1,10 +1,17 @@
 export const maxDuration=300;
 import {services,identity,isAdmin} from '../auth/server.js';
 import {sendPasswordSetupEmail} from '../auth/invitation-mail.js';
+import {refreshCatalog,invalidateCatalog} from '../auth/catalog.js';
 import {RegistryError,listRegistry,saveTeacher,saveSubject,inviteTeacher,previewTeachingImport,importTeachingCsv,setSubjectFlags,synchronizeSubjectCards} from '../auth/registry-server.js';
 export function createTeachersHandler(getServices=services,sendEmail=sendPasswordSetupEmail){
  return async function handler(req,res){
-  res.setHeader('Cache-Control','no-store');const reply=(status,data)=>res.status(status).json(data);
+  let publicationDb;
+  res.setHeader('Cache-Control','no-store');const reply=async(status,data)=>{
+   if(status===200&&req.method==='POST'&&publicationDb&&['setSubjectFlags','syncSubjectCards','saveTeacher','saveSubject','inviteTeacher','importCsv'].includes(req.body?.action)){
+    try{await refreshCatalog(publicationDb);}catch{await invalidateCatalog(publicationDb);data.publicationWarning='Změna je uložená, ale zveřejnění katalogu se nepodařilo. Zkuste obnovit přehled později.';}
+   }
+   return res.status(status).json(data);
+  };
   if(!['GET','POST'].includes(req.method))return reply(405,{error:'Nepovolená metoda.'});
   if(req.method==='POST'){
    if(req.headers.origin!==process.env.PLANOVNA_ORIGIN)return reply(403,{error:'Nepovolený původ.'});
@@ -12,7 +19,7 @@ export function createTeachersHandler(getServices=services,sendEmail=sendPasswor
    if(Number(req.headers['content-length']||0)>400000||JSON.stringify(req.body??{}).length>400000)return reply(413,{error:'Import je příliš velký.'});
   }
   try{
-   const {db,auth}=getServices();let user;
+   const {db,auth}=getServices();publicationDb=db;let user;
    try{user=await identity(req,auth);}catch{return reply(401,{error:'Přihlaste se ověřeným školním účtem.'});}
    if(!isAdmin((await db.doc('teachers/'+user.uid).get()).data()))return reply(403,{error:'Vyžadována role správce.'});
    if(req.method==='GET')return reply(200,await listRegistry(db));

@@ -222,8 +222,10 @@ async function navigate(){
   query="";
   if(loaded){
     try {
+      const wasDegraded=publishedDegraded;
       const {records,copy}=await readPublishedPlans();
       if(sequence!==refreshSequence) return;
+      if(wasDegraded&&!publishedDegraded){location.reload();return;}
       sharedPlans.clear();
       records.forEach(item=>sharedPlans.set(item.program+"/"+item.plan.id,item));
       showAccessMode(copy);
@@ -235,4 +237,6 @@ async function navigate(){
   route();
 }
 window.addEventListener("hashchange",navigate);
+// Recovery is automatic; backup mode contains no editable forms to interrupt.
+setInterval(async()=>{if(loaded&&publishedDegraded&&!document.hidden){try{await readPublishedPlans();if(!publishedDegraded)location.reload();}catch{}}},60000);
 startAccess();

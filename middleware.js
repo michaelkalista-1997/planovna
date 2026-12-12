@@ -68,7 +68,7 @@ export default async function middleware(request) {
   if (url.pathname === keyPath) return keyModule();
   if (url.pathname === "/login") return Response.redirect(new URL(loginPath + url.search, url), 308);
   if ((["GET","HEAD"].includes(request.method) && open(url.pathname)) ||
-      (request.method === "GET" && url.pathname === "/api/plans") || await signedIn(request)) return next({headers});
+      (request.method === "GET" && ["/api/plans","/api/catalog"].includes(url.pathname)) || await signedIn(request)) return next({headers});
 
   const page = request.method === "GET" && (request.headers.get("sec-fetch-dest") === "document" ||
     (request.headers.get("accept") || "").includes("text/html"));

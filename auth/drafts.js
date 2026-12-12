@@ -346,9 +346,9 @@ export async function showDrafts(view) {
       try {
         const payload = {action, id: draft.id, revision: draft.revision};
         if (action === 'approve') payload.plan = structuredClone(proposed);
-        await request({method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+        const result=await request({method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
         succeeded = true;
-        if (active()) await load(action === 'approve' ? 'Návrh byl schválen a zveřejněn.' : 'Návrh byl zahozen.');
+        if (active()) await load(action === 'approve' ? result.published===false?'Návrh byl schválen a uložen, ale zveřejnění se nepodařilo. Zkuste obnovit přehled později.':'Návrh byl schválen a zveřejněn.' : 'Návrh byl zahozen.');
       } catch (error) {
         if (!active()) return;
         stale = !error.status || error.status >= 500 || [401, 403, 404, 409].includes(error.status);

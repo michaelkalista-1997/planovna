@@ -705,6 +705,7 @@ export async function showTeachers(view, records, initialPlanKey) {
       if (!active()) return;
       if (preview) { onSuccess?.(data); return; }
       let success = typeof data.message === 'string' ? data.message : message;
+      if(data.publicationWarning)success+=' '+data.publicationWarning;
       if (payload.action === 'importCsv') {
         const counts = [['teacherCount','učitelů'], ['subjectCount','předmětů']]
           .filter(([key]) => Number.isSafeInteger(data[key]) && data[key] >= 0)
