@@ -1,0 +1,19 @@
+{
+  "name": "planovna",
+  "private": true,
+  "type": "module",
+  "description": "Plánovna – statická aplikace; závislosti slouží jen přihlašovací bráně na Vercelu (middleware.js).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.12.2",
+    "firebase-admin": "^14.6.0",
+    "jose": "^6.3.1"
+  },
+  "overrides": {
+    "jwks-rsa": {
+      "jose": "^5.10.0"
+    }
+  }
+}

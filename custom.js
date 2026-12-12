@@ -3,7 +3,7 @@ const customKey = (program, id) => customPrefix + program + ":" + id;
 
 function customPlans(program) {
   const records = Array.from(sharedPlans.values()).filter(item=>item.program===program && item.plan.custom).map(item=>structuredClone(item.plan));
-  if(!administrator) return records;
+  if(!administrator || firebasePlans) return records;
   try {
     const prefix = customKey(program, "");
     for (const key of Object.keys(localStorage).filter(key => key.startsWith(prefix))) {
@@ -95,11 +95,12 @@ function customEditor(existing, initialGrade) {
   async function persist(record) {
     const id=inputValue(form,"program");
     try {
-      await saveShared(id,record);
+      const saved=await saveShared(id,record);
       if(!form.isConnected) return false;
-      status.textContent=JSON.stringify(collect())===JSON.stringify(record)?"Uloženo pro návštěvníky.":"Novější změny čekají na uložení.";
+      status.textContent=JSON.stringify(collect())===JSON.stringify(record)?saved.published===false?"Uloženo v databázi, zveřejnění čeká na obnovu služby.":"Uloženo pro návštěvníky.":"Novější změny čekají na uložení.";
       if(existing){
         view.querySelector("h1").textContent=record.name;
+        decorateSubjectTitle(record);
         document.querySelector("#crumb").textContent=record.name;
         plans=plans.map(item=>item.id===record.id?record:item);
         grade=record.grade;
@@ -145,5 +146,5 @@ function customEditor(existing, initialGrade) {
     finally {submit.disabled=false;}
   };
   collect();
-  status.textContent=existing?"Uložením zpřístupníte tuto verzi návštěvníkům.":"Vyplňte předmět a alespoň jedno téma s hodinami v každém pololetí.";
+  status.textContent=existing?"Uložením zpřístupníte tuto verzi návštěvníkům.":"Vyplňte předmět a alespoň jedno téma s hodinami v každém pololetí. Uložením se stanete garantem i vyučujícím nového předmětu.";
 }

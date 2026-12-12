@@ -7,7 +7,7 @@ function skillGroups(program,selected=[]) {
   return group("Odborné kompetence dle RVP",skillSources[program])+group("Klíčové kompetence",keySkills);
 }
 function programSkills(program){
-  return '<section class="panel skill-catalog"><h2>Kompetence ve vztahu k IT</h2>'+skillGroups(program)+'</section>';
+  return '<details class="panel skill-catalog"><summary><span>Kompetence ve vztahu k IT</span><span class="skill-catalog-hint">Štítky a jejich přiřazení</span></summary><div class="skill-catalog-content">'+skillGroups(program)+'</div></details>';
 }
 function skillAssignments(name, programPlans) {
   const token="["+name+"]";
