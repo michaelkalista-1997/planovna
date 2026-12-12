@@ -24,9 +24,9 @@ function subjectView(doc){const d=doc.data();return{id:doc.id,name:d.name,progra
 function fromPlan(r,teachers=[]){const p=r.plan,k=r.program+'_'+p.id,t=r.ownerUids?.length===1?teachers.find(t=>t.authUid===r.ownerUids[0]):null;return{id:'plan_'+k,name:p.name,program:r.program,grade:p.grade,year:p.year||'',code:p.code||'',classes:[],candidateTeacherIds:[],teachingTeacherIds:null,responsibleTeacherId:t?.id||null,planKey:k,revision:0};}
 function audit(db,tx,user,action,values){tx.create(db.collection('registry_history').doc(),{action,actorUid:user.uid,at:stamp(),...values});}
 
-export async function listRegistry(db){
- const [td,sd,pd]=await Promise.all([db.collection('teacher_directory').get(),db.collection('subject_catalog').get(),db.collection('plans').get()]);
- const teachers=td.docs.map(teacherView),subjects=sd.docs.map(subjectView),linked=new Set(subjects.map(s=>s.planKey).filter(Boolean)),records=pd.docs.map(d=>d.data());
+export async function listRegistry(db,catalog){
+ const [td,sd,pd]=catalog?[await db.collection('teacher_directory').get(),null,null]:await Promise.all([db.collection('teacher_directory').get(),db.collection('subject_catalog').get(),db.collection('plans').get()]);
+ const teachers=td.docs.map(teacherView),subjects=catalog?[...catalog.subjects].map(([id,data])=>subjectView({id,data:()=>data})):sd.docs.map(subjectView),linked=new Set(subjects.map(s=>s.planKey).filter(Boolean)),records=catalog?catalog.records:pd.docs.map(d=>d.data());
  for(const r of records)if(!linked.has(r.program+'_'+r.plan.id)&&!subjects.some(s=>s.id==='plan_'+r.program+'_'+r.plan.id))subjects.push(fromPlan(r,teachers));
  return{teachers:teachers.sort((a,b)=>a.name.localeCompare(b.name,'cs')),subjects:subjects.sort((a,b)=>a.program.localeCompare(b.program)||a.grade-b.grade||a.name.localeCompare(b.name,'cs')),
  plans:records.map(r=>({key:r.program+'_'+r.plan.id,program:r.program,id:r.plan.id,name:r.plan.name,grade:r.plan.grade,year:r.plan.year||'',ownerUids:r.ownerUids||[],topicStatus:topicStatusForPlan(r.plan)}))};

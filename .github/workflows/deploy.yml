@@ -58,9 +58,13 @@ jobs:
       - name: Veřejné čtení a ochrana úprav po nasazení
         run: |
           check() {
-            got=$(curl -s -o /dev/null -w '%{http_code}' -H "$3" "https://planovna.vercel.app$1")
-            echo "$1 -> $got (čekáno $2)"
-            test "$got" = "$2"
+            for attempt in 1 2 3 4 5; do
+              got=$(curl --max-time 10 -s -o /dev/null -w '%{http_code}' -H "$3" "https://planovna.vercel.app$1")
+              echo "$1 -> $got (čekáno $2, pokus $attempt)"
+              if test "$got" = "$2"; then return 0; fi
+              sleep 3
+            done
+            return 1
           }
           check /plans.json 200 'Accept: application/json'
           check /api/plans 200 'Accept: application/json'

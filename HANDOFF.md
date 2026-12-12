@@ -272,7 +272,7 @@ Firestore vrátil `RESOURCE_EXHAUSTED: Quota exceeded`. Před opravou načítal 
 
 `auth/catalog.js` udržuje komprimovaný serverový katalog v `server_cache/catalog`. Běžný GET čte jeden dokument místo tří celých kolekcí; aktivní učitel navíc vždy ověřuje aktuální přístupový profil. Přímé zápisy i schvalování stále kontrolují skutečnou odpovědnost v transakci. Kontakty a e-maily se do katalogu nekopírují. Veřejný `/api/catalog` vrací výhradně veřejná data a může být cachován CDN; `/api/plans` pro přihlášené zůstává `no-store`.
 
-Uložení plánu aktualizuje katalog jednotlivě. Schválení návrhu AI publikuje schválenou kartu; administrátorské změny evidence přepočítají katalog. Pokud následná publikace selže, uložený obsah zůstane v databázi, rozhraní oznámí chybu zveřejnění a katalog se označí k přestavění.
+Uložení plánu aktualizuje katalog jednotlivě. Schválení návrhu AI publikuje schválenou kartu; běžné změny garanta, učitele a příznaků aktualizují jen dotčené záznamy. Celý katalog se přestavuje po importu nebo hromadném doplnění karet. Správcovský přehled čte předměty a plány z katalogu, soukromé kontakty vždy přímo z adresáře. Pokud následná publikace selže, uložený obsah zůstane v databázi, rozhraní oznámí chybu zveřejnění a katalog se označí k přestavění.
 
 Při nedostupnosti databáze se zobrazí jednoznačně označená starší záloha z `plans.json` (44 plánů), případně poslední veřejná kopie uložená v daném prohlížeči. Záloha nemá oprávnění k úpravám, UID ani kontakty. Záložní režim se jednou za minutu pokouší obnovit živé čtení, aniž ruší aktuální prohlížení. Po obnově kvóty se katalog vytvoří automaticky při prvním čtení. Živou databázi ani původní plány oprava nemaže a nenahrazuje zálohou.
 

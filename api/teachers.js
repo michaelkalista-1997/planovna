@@ -1,14 +1,19 @@
 export const maxDuration=300;
 import {services,identity,isAdmin} from '../auth/server.js';
 import {sendPasswordSetupEmail} from '../auth/invitation-mail.js';
-import {refreshCatalog,invalidateCatalog} from '../auth/catalog.js';
+import {readCatalog,refreshCatalog,publishRegistryChange,invalidateCatalog} from '../auth/catalog.js';
 import {RegistryError,listRegistry,saveTeacher,saveSubject,inviteTeacher,previewTeachingImport,importTeachingCsv,setSubjectFlags,synchronizeSubjectCards} from '../auth/registry-server.js';
 export function createTeachersHandler(getServices=services,sendEmail=sendPasswordSetupEmail){
  return async function handler(req,res){
   let publicationDb;
   res.setHeader('Cache-Control','no-store');const reply=async(status,data)=>{
    if(status===200&&req.method==='POST'&&publicationDb&&['setSubjectFlags','syncSubjectCards','saveTeacher','saveSubject','inviteTeacher','importCsv'].includes(req.body?.action)){
-    try{await refreshCatalog(publicationDb);}catch{await invalidateCatalog(publicationDb);data.publicationWarning='Změna je uložená, ale zveřejnění katalogu se nepodařilo. Zkuste obnovit přehled později.';}
+    try{
+     const action=req.body.action;
+     const updated=action==='saveSubject'||action==='setSubjectFlags'?await publishRegistryChange(publicationDb,{subjectId:data.subject?.id||req.body.id}):
+      action==='saveTeacher'||action==='inviteTeacher'?await publishRegistryChange(publicationDb,{teacherId:data.teacher.id}):false;
+     if(!updated)await refreshCatalog(publicationDb);
+    }catch{await invalidateCatalog(publicationDb);data.publicationWarning='Změna je uložená, ale zveřejnění katalogu se nepodařilo. Zkuste obnovit přehled později.';}
    }
    return res.status(status).json(data);
   };
@@ -22,7 +27,7 @@ export function createTeachersHandler(getServices=services,sendEmail=sendPasswor
    const {db,auth}=getServices();publicationDb=db;let user;
    try{user=await identity(req,auth);}catch{return reply(401,{error:'Přihlaste se ověřeným školním účtem.'});}
    if(!isAdmin((await db.doc('teachers/'+user.uid).get()).data()))return reply(403,{error:'Vyžadována role správce.'});
-   if(req.method==='GET')return reply(200,await listRegistry(db));
+   if(req.method==='GET')return reply(200,await listRegistry(db,await readCatalog(db)));
    const {action,...args}=req.body||{};
    switch(action){
     case 'setSubjectFlags':return reply(200,await setSubjectFlags(db,user,args));

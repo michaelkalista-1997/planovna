@@ -585,7 +585,9 @@ test('teachers HTTP GET is read-only and explicit invite action alone can trigge
     const f = httpFixture(), headers = {origin: process.env.PLANOVNA_ORIGIN, 'content-type': 'application/json'};
     seedPlan(f);
     const before = copy(f.data), listed = await f.invoke({method: 'GET'});
-    assert.equal(listed.statusCode, 200); assert.equal(listed.body.subjects.length, 1); assert.deepEqual(f.data, before);
+    assert.equal(listed.statusCode, 200); assert.equal(listed.body.subjects.length, 1);
+    // A cold read may build the derived catalog, never modify source records.
+    assert.deepEqual(new Map([...f.data].filter(([key])=>key!=='server_cache/catalog')), before);
     const saved = await f.invoke({headers, body: {action: 'saveTeacher', ...teacherArgs()}});
     assert.equal(saved.statusCode, 200); assert.equal(f.sent.length, 0);
     const teacher = saved.body.teacher;
