@@ -124,14 +124,19 @@
   const quote=document.querySelector('#footer-quote');
   if(quote){
     const author=document.querySelector('#footer-quote-author'),world=document.querySelector('#footer-quote-world');
-    const counter=document.querySelector('#footer-quote-count'),pause=document.querySelector('#footer-quote-pause');
-    let index=0,paused=false,timer;
-    function advance(){
-      index=(index+1)%quotes.length;
+    const pause=document.querySelector('#footer-quote-pause');
+    let order=[],previous=-1,paused=false,timer;
+    function advance(animate=true){
+      if(!order.length){
+        order=quotes.map((_,index)=>index);
+        for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+        // A fresh cycle must not immediately repeat the previous cycle's end.
+        if(order.length>1&&order[0]===previous){const j=1+Math.floor(Math.random()*(order.length-1));[order[0],order[j]]=[order[j],order[0]];}
+      }
+      const index=order.shift();previous=index;
       const [text,person,story]=quotes[index];
       quote.textContent=`„${text}“`;author.textContent=`— ${person}`;world.textContent=story;
-      counter.textContent=`${index+1} / ${quotes.length}`;
-      if(!reducedMotion.matches)quote.parentElement.animate([{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'ease-out'});
+      if(animate&&!reducedMotion.matches)quote.parentElement.animate([{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'ease-out'});
     }
     function schedule(){clearInterval(timer);if(!paused&&!document.hidden)timer=setInterval(advance,20000);}
     pause.addEventListener('click',()=>{
@@ -140,7 +145,7 @@
       pause.setAttribute('aria-label',label);pause.title=label;pause.textContent=paused?'▶':'Ⅱ';schedule();
     });
     document.querySelector('#footer-quote-next').addEventListener('click',()=>{advance();schedule();});
-    document.addEventListener('visibilitychange',schedule);schedule();
+    document.addEventListener('visibilitychange',schedule);advance(false);schedule();
   }
 
   // An optional, untimed puzzle. It never reads or modifies plans or accounts.
