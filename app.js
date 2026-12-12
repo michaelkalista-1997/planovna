@@ -54,31 +54,11 @@ function navigation() {
     grades.map(year => '<a href="'+programPath('rocnik-'+year)+'" class="'+(grade===year?'active':'')+'">'+year+'. ročník</a>').join("");
 }
 function metric(value,label,icon) { return '<div class="metric"><span>'+icon+'</span><div><b>'+value+'</b><small>'+label+'</small></div></div>'; }
-function cover(canvas,plan) {
-  const width=canvas.width=700, height=canvas.height=200;
-  const ctx=canvas.getContext("2d");
-  const colors={code:["#263c72","#a4d3ff"],net:["#164c49","#92e9ca"],chip:["#50406d","#dfbfff"],web:["#29576c","#9ce1fc"],art:["#70465e","#ffc8de"],work:["#4c4a31","#f1e7a5"]};
-  const [base,line]=colors[plan.type];
-  ctx.fillStyle=base;ctx.fillRect(0,0,width,height);
-  ctx.strokeStyle=line;ctx.globalAlpha=.12;ctx.lineWidth=1;
-  for(let col=0;col<width;col+=25){ctx.beginPath();ctx.moveTo(col,0);ctx.lineTo(col,height);ctx.stroke();}
-  for(let row=0;row<height;row+=25){ctx.beginPath();ctx.moveTo(0,row);ctx.lineTo(width,row);ctx.stroke();}
-  const project=(x,y,z)=>[445+(x-y)*2.6,112+(x+y)*.77-z*2.15];
-  ctx.globalAlpha=.86;ctx.lineWidth=1.6;
-  function path(points){ctx.beginPath();points.forEach((point,index)=>{const [px,py]=project(...point);if(index)ctx.lineTo(px,py);else ctx.moveTo(px,py)});ctx.stroke();}
-  if(plan.type==="chip"){
-    for(let depth=0;depth<=20;depth+=5)path([[-27,-27,depth],[27,-27,depth],[27,27,depth],[-27,27,depth],[-27,-27,depth]]);
-    for(let pin=-22;pin<=22;pin+=5){for(let sign of [-1,1]){path([[pin,27*sign,5],[pin,37*sign,5],[pin,40*sign,0],[pin,46*sign,0]]);path([[27*sign,pin,5],[37*sign,pin,5],[40*sign,pin,0],[46*sign,pin,0]]);}}
-    for(let inset=8;inset<=20;inset+=4)path([[-inset,-inset,21],[inset,-inset,21],[inset,inset,21],[-inset,inset,21],[-inset,-inset,21]]);
-  }else if(plan.type==="net"){
-    for(const [x,y] of [[-45,-16],[0,0],[32,-31],[29,34],[-32,30]]){path([[0,0,0],[x,0,0],[x,y,0]]);for(const h of [0,5,10])path([[x-8,y-8,h],[x+8,y-8,h],[x+8,y+8,h],[x-8,y+8,h],[x-8,y-8,h]]);}
-  }else if(["web","work"].includes(plan.type)){
-    for(let layer=0;layer<4;layer++){let z=layer*8-6;path([[-33,-21,z],[33,-21,z],[33,21,z],[-33,21,z],[-33,-21,z]]);}
-    for(let row=-14;row<18;row+=6)path([[-24,row,19],[15+(row%4),row,19]]);
-  }else{
-    const surface=(x,y)=>[x,y,Math.sin(x/16+plan.id)*13+Math.cos(y/15)*11];
-    for(let coord=-40;coord<=40;coord+=4){const a=[],b=[];for(let step=-40;step<=40;step+=2){a.push(surface(coord,step));b.push(surface(step,coord));}path(a);path(b);}
-  }
+function decorateSubjectTitle(plan){
+  const title=view.querySelector('.heading h1');
+  if(!title||!subjectIcons||title.querySelector('.subject-title-icon'))return;
+  const visual=subjectIcons.subjectVisual(plan);
+  title.insertAdjacentHTML('afterbegin','<span class="subject-title-icon" style="--subject-color:'+visual.color+'" aria-hidden="true">'+subjectIcons.subjectIcon(plan)+'</span>');
 }
 function listCards(){
   const normalized=value=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -93,9 +73,8 @@ function listCards(){
     const responsible='<p class="card-responsible">Odpovědný učitel · '+escapeHTML(info?.responsibleTeacherName||'Zatím nepřiřazen')+'</p>'+role;
     const description=plan.summary || [plan.year,plan.approval].filter(Boolean).join(" · ");
     const hoursText=plan.rows.length ? "◷ &nbsp;"+planned(plan)+" h"+(plan.type==="net"?" + "+sum(plan.rows,"study")+" h sam.":"") : "Témata k doplnění";
-    return '<a class="card'+(plan.rows.length?'':' is-placeholder')+'" href="'+programPath("plan-"+plan.id)+'"><div class="cover"><canvas aria-hidden="true"></canvas><span>'+escapeHTML(plan.code)+'</span></div><div class="cardbody"><small>'+plan.grade+'. ROČNÍK</small><h3>'+escapeHTML(plan.name)+'</h3><div class="course-kinds">'+badges+'</div><p>'+escapeHTML(description)+'</p>'+responsible+'<footer><span>'+hoursText+'</span><span class="card-open" aria-hidden="true">↗</span></footer></div></a>';
+    return '<a class="card'+(plan.rows.length?'':' is-placeholder')+'" href="'+programPath("plan-"+plan.id)+'"><div class="cover">'+subjectIcons.subjectCover(plan)+'<span>'+escapeHTML(plan.code)+'</span></div><div class="cardbody"><small>'+plan.grade+'. ROČNÍK</small><h3>'+escapeHTML(plan.name)+'</h3><div class="course-kinds">'+badges+'</div><p>'+escapeHTML(description)+'</p>'+responsible+'<footer><span>'+hoursText+'</span><span class="card-open" aria-hidden="true">↗</span></footer></div></a>';
   }).join("")||'<div class="search-empty"><h3>Žádný plán nenalezen</h3><p>Zkuste jiný název předmětu nebo jiný ročník.</p></div>';
-  cards.querySelectorAll("canvas").forEach((canvas,index)=>cover(canvas,filtered[index]));
 }
 function overview(){
   const subset=plans.filter(plan=>!grade||plan.grade===grade);
@@ -216,6 +195,7 @@ function route(){
       else view.insertAdjacentHTML("beforeend",programSkills(programId));
     }
   }
+  if(selected)decorateSubjectTitle(selected);
   if(selected&&firebasePlans){
     const record=sharedPlans.get(programId+"/"+selected.id),hashAtMount=location.hash;
     import("./auth/plan-subject.js").then(module=>{

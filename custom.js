@@ -100,6 +100,7 @@ function customEditor(existing, initialGrade) {
       status.textContent=JSON.stringify(collect())===JSON.stringify(record)?"Uloženo pro návštěvníky.":"Novější změny čekají na uložení.";
       if(existing){
         view.querySelector("h1").textContent=record.name;
+        decorateSubjectTitle(record);
         document.querySelector("#crumb").textContent=record.name;
         plans=plans.map(item=>item.id===record.id?record:item);
         grade=record.grade;

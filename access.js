@@ -4,6 +4,7 @@ const pagesSnapshot=document.documentElement.dataset.pagesSnapshot;
 const externalSite=Boolean(pagesSnapshot) || location.hostname.endsWith(".github.io") || (window.PLANOVNA_API_ORIGIN && window.PLANOVNA_API_ORIGIN!==location.origin);
 const serverOrigin=externalSite ? window.PLANOVNA_API_ORIGIN || hostedOrigin : location.origin;
 const sharedPlans=new Map();
+let subjectIcons;
 let firebasePlans=false;
 let firebaseAdmin=false;
 let teacherScope='mine';
@@ -31,6 +32,7 @@ async function requestApi(path,options={}) {
 }
 
 async function readPublishedPlans() {
+  subjectIcons??=await import('./subject-icons.js');
   const validate=records=>Promise.all(records.map(async record=>(await import("./auth/plans.js")).validateRecord(record)));
   if(firebaseSite) {
     const response=await fetch("/api/plans",{credentials:"same-origin",cache:"no-store"});
