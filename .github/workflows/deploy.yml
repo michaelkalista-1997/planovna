@@ -71,6 +71,8 @@ jobs:
           check /api/catalog 200 'Accept: application/json'
           check / 200 'Accept: text/html'
           check /login.html 200 'Accept: text/html'
+          check /documents/svp-it-odborne-predmety.pdf 200 'Accept: application/pdf'
+          check /documents/svp-it-odborne-predmety.docx 200 'Accept: application/vnd.openxmlformats-officedocument.wordprocessingml.document'
           check /join.html 200 'Accept: text/html'
           check /api/join 401 'Accept: application/json'
           check /api/activate 401 'Accept: application/json'

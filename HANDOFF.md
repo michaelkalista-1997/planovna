@@ -1,5 +1,9 @@
 # Předávka pro Rodneyho McKaye: Plánovna na Vercelu s Firebase Authentication
 
+## ŠVP IT v přehledu oboru
+
+Karta oboru IT odkazuje na `documents/svp-it-odborne-predmety.docx` a rozbalitelný náhled `documents/svp-it-odborne-predmety.pdf`. DOCX je beze změny převzatý z původní přílohy „ŠVP IT - IT předměty.docx“ ve starší konverzaci; obsahuje úvodní pojetí a devět karet odborných předmětů. PDF (31 stran) vzniklo vykreslením této přílohy. Jde o podklad k nahlédnutí, nikoli nově schválenou verzi. Při aktualizaci nahraďte oba soubory současně a zkontrolujte náhled.
+
 ## Evidence učitelů a předmětů
 
 Nová administrace, import školního CSV, jediný garant předmětu a pozvánky k vytvoření hesla jsou popsané v [TEACHERS.md](TEACHERS.md). Nahrazují původní formulář s více e-maily a ruční zakládání účtů ve Firebase konzoli.

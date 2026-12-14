@@ -10,6 +10,7 @@ const keys = createRemoteJWKSet(new URL("https://www.googleapis.com/service_acco
 const issuer = "https://securetoken.google.com/" + firebaseConfig.projectId;
 
 const publicFiles=new Set(['/', '/index.html', '/join.html', '/plans.json', '/style.css', '/school.css', '/ui.css', '/ui.js', '/favicon.ico',
+  '/documents/svp-it-odborne-predmety.pdf','/documents/svp-it-odborne-predmety.docx',
   '/access.js','/app.js','/subject-icons.js','/competencies.js','/course-catalog.js','/custom.js','/export.js',
   '/fflate.js','/haxagon.js','/plans.js','/skill-data.js','/source.js','/template.js','/terminal.js','/timeline.js']);
 const open = path => path === loginPath || path === '/login' || path.startsWith('/auth/') ||
@@ -69,7 +70,8 @@ export default async function middleware(request) {
   if (url.pathname === keyPath) return keyModule();
   if (url.pathname === "/login") return Response.redirect(new URL(loginPath + url.search, url), 308);
   if ((["GET","HEAD"].includes(request.method) && open(url.pathname)) ||
-      (request.method === "GET" && ["/api/plans","/api/catalog"].includes(url.pathname)) || await signedIn(request)) return next({headers});
+      (request.method === "GET" && ["/api/plans","/api/catalog"].includes(url.pathname)) || await signedIn(request))
+    return next({headers:url.pathname==='/documents/svp-it-odborne-predmety.pdf'?{...headers,'X-Frame-Options':'SAMEORIGIN'}:headers});
 
   const page = request.method === "GET" && (request.headers.get("sec-fetch-dest") === "document" ||
     (request.headers.get("accept") || "").includes("text/html"));

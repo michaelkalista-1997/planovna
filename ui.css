@@ -79,6 +79,7 @@ h3 { letter-spacing: -.025em; }
 .program-foot { padding-top: 18px; font-size: 12px; border-color: color-mix(in srgb, var(--tone) 16%, transparent); }
 .card-action { display: flex; align-items: center; gap: 14px; }
 .card-action > span { font-size: 20px; font-weight: 400; transition: transform .2s; }
+.program-svp-hint { display: inline-flex; margin: 9px 0 0; padding: 5px 9px; color: var(--accent); background: #ffe24a14; border: 1px solid #ffe24a4d; border-radius: 6px; font: 11px var(--mono); }
 .program-card:hover .card-action > span { transform: translate(2px, -2px); }
 .metrics { background: #141a2280; border-radius: 12px; padding-block: 22px; }
 .metric { gap: 16px; padding-inline: 24px; }
@@ -86,6 +87,19 @@ h3 { letter-spacing: -.025em; }
 .metric > span { width: 40px; height: 40px; background: #ffe24a0a; color: #ffe24aa8; font-size: 21px; border-radius: 10px; }
 .metric b { font-size: 29px; font-weight: 500; line-height: 1.2; }
 .metric small { font-size: 12px; margin-top: 4px; }
+.curriculum-panel { margin: 22px 0 30px; background: linear-gradient(125deg,#22271f,#141a22 54%); border-color: #ffe24a45; }
+.curriculum-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.curriculum-heading h2 { margin: 7px 0 5px; font-size: clamp(20px,2.4vw,27px); }
+.curriculum-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+.curriculum-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.curriculum-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 9px 14px; color: var(--ink); text-decoration: none; border: 1px solid #ffe24a66; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.curriculum-links a:first-child { background: var(--accent); color: #141a22; }
+.curriculum-links a:hover { border-color: var(--accent); background: #ffe24a20; color: var(--ink); }
+.curriculum-preview { margin-top: 17px; border-top: 1px solid #ffffff20; }
+.curriculum-preview summary { padding-top: 16px; cursor: pointer; color: var(--accent); font-size: 13px; font-weight: 600; }
+.curriculum-preview iframe { display: block; width: 100%; height: min(74vh,800px); min-height: 420px; margin-top: 15px; border: 1px solid #ffffff30; border-radius: 8px; background: white; }
+.curriculum-preview p { margin: 11px 0 0; font-size: 12px; }
+.curriculum-preview p a { color: var(--muted); }
 .skill-catalog { padding: 0; margin: 16px 0 30px; background: #141a2255; border-color: #ffffff13; }
 .skill-catalog > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 18px 22px; list-style: none; font-size: 14px; font-weight: 600; }
 .skill-catalog > summary::-webkit-details-marker { display: none; }

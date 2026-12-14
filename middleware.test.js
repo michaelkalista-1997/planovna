@@ -35,7 +35,9 @@ test("API klíč se bere z proměnné prostředí, ne z repa", async () => {
 });
 
 test("veřejný web a zveřejněné plány jsou dostupné bez přihlášení", async () => {
-  for(const path of ['/', '/index.html', '/plans.json', '/app.js', '/access.js', '/subject-icons.js', '/ui.css', '/ui.js','/api/plans','/api/catalog'])assert.ok(passed(await call(path)),path);
+  for(const path of ['/', '/index.html', '/plans.json', '/app.js', '/access.js', '/subject-icons.js', '/ui.css', '/ui.js','/api/plans','/api/catalog','/documents/svp-it-odborne-predmety.pdf','/documents/svp-it-odborne-predmety.docx'])assert.ok(passed(await call(path)),path);
+  assert.equal((await call('/documents/svp-it-odborne-predmety.pdf')).headers.get('x-frame-options'),'SAMEORIGIN');
+  assert.equal((await call('/documents/svp-it-odborne-predmety.docx')).headers.get('x-frame-options'),'DENY');
 });
 test("správa a návrhy zůstávají chráněné",async()=>{
  for(const path of ['/api/drafts','/api/teachers','/api/activate','/middleware.js','/package.json'])assert.equal((await call(path,{accept:'application/json'})).status,401,path);
