@@ -74,12 +74,12 @@ export function createOAuthService({db, auth, identity, origin, now = Date.now, 
   }
   async function register(body) {
     if (!Array.isArray(body.redirect_uris) || body.redirect_uris.length < 1 || body.redirect_uris.length > 10 ||
-        !body.redirect_uris.every(validRedirect) || new Set(body.redirect_uris).size !== body.redirect_uris.length ||
-        (body.token_endpoint_auth_method != null && body.token_endpoint_auth_method !== 'none') ||
-        (body.grant_types != null && (!Array.isArray(body.grant_types) || body.grant_types.length !== 1 || body.grant_types[0] !== 'authorization_code')) ||
-        (body.response_types != null && (!Array.isArray(body.response_types) || body.response_types.length !== 1 || body.response_types[0] !== 'code')) ||
-        (body.client_name != null && (!text(body.client_name, 120) || /[\u0000-\u001f\u007f]/.test(body.client_name)))) fail();
-    const clientId = random(), client = {client_id: clientId, client_name: body.client_name || 'MCP klient', redirect_uris: body.redirect_uris,
+        !body.redirect_uris.every(validRedirect) || new Set(body.redirect_uris).size !== body.redirect_uris.length) fail();
+    // Dynamic registration is advisory. Return only capabilities we actually support;
+    // clients such as Claude Code may request refresh_token alongside the code grant.
+    const clientName = text(body.client_name, 120) && !/[\u0000-\u001f\u007f]/.test(body.client_name)
+      ? body.client_name : 'MCP klient';
+    const clientId = random(), client = {client_id: clientId, client_name: clientName, redirect_uris: body.redirect_uris,
       token_endpoint_auth_method: 'none', grant_types: ['authorization_code'], response_types: ['code']};
     await ref('oauthClients', clientId).set({...client, createdAt: now()});
     return client;

@@ -73,15 +73,34 @@ test('edge-safe metadata uses actual op endpoints, exact resource, S256 and no r
 });
 test('registration validates exact HTTPS/loopback URI lists; arbitrary metadata URLs are never fetched', async () => {
   const f = fixture();
-  for (const uri of ['https://client.example/cb?q=1', 'http://127.0.0.1:8080/cb', 'http://[::1]:8080/cb', 'http://localhost:3000/cb']) assert.equal(validRedirect(uri), true);
+  for (const uri of ['https://client.example/cb?q=1', 'http://127.0.0.1/callback', 'http://127.0.0.1:8080/cb', 'http://127.0.0.1:49152/callback', 'http://[::1]:8080/cb', 'http://localhost:3000/cb']) assert.equal(validRedirect(uri), true);
   for (const uri of ['http://client.example/cb', 'https://user:pass@client.example', 'https://client.example/#fragment', 'https://client.example/#', 'javascript:alert(1)', 'http://127.0.0.1.evil/cb', 'https://client.example/\\evil']) assert.equal(validRedirect(uri), false);
-  for (const body of [{redirect_uris: []}, {redirect_uris: ['http://evil/cb']}, {redirect_uris: ['https://ok/cb'], grant_types: ['refresh_token']},
-    {redirect_uris: ['https://ok/cb'], token_endpoint_auth_method: 'client_secret_basic'}, {redirect_uris: Array(11).fill('https://ok/cb')}]) await rejects(() => f.service.register(body), 'invalid_request');
+  for (const body of [{redirect_uris: []}, {redirect_uris: ['http://evil/cb']}, {redirect_uris: Array(11).fill('https://ok/cb')}]) await rejects(() => f.service.register(body), 'invalid_request');
   const client = await f.service.register({redirect_uris: ['https://client.example/exact'], client_uri: 'http://169.254.169.254/'});
   assert.equal(client.client_uri, undefined);
   const params = {client_id: client.client_id, redirect_uri: 'https://client.example/exact/', response_type: 'code', resource,
     scope: 'plans:read', code_challenge_method: 'S256', code_challenge: digest(verifier)};
   await rejects(() => f.service.authorize(f.req, params), 'invalid_client');
+});
+test('HTTP registration accepts Claude Code grants and loopback callback, normalizes unsupported metadata', async () => {
+  const f = fixture(), handler = createOAuthHandler({getServices: () => f, verifyIdentity: f.identity, origin: () => origin});
+  const redirect = 'http://127.0.0.1:49152/callback';
+  const result = response();
+  await handler({method: 'POST', url: '/api/oauth?op=register', headers: {'content-type': 'application/json'},
+    body: {redirect_uris: [redirect], grant_types: ['authorization_code', 'refresh_token'], response_types: ['code', 'token'],
+      token_endpoint_auth_method: 'client_secret_basic', client_name: 'Claude Code', unknown_extension: {extra: true}}}, result);
+  assert.equal(result.statusCode, 201);
+  assert.equal(result.body.redirect_uris[0], redirect);
+  assert.deepEqual(result.body.grant_types, ['authorization_code']);
+  assert.deepEqual(result.body.response_types, ['code']);
+  assert.equal(result.body.token_endpoint_auth_method, 'none');
+  assert.equal(result.body.unknown_extension, undefined);
+  assert.equal(result.body.client_name, 'Claude Code');
+  assert.ok(f.db.data.has('oauthClients/' + result.body.client_id));
+  const invalid = response();
+  await handler({method: 'POST', url: '/api/oauth?op=register', headers: {'content-type': 'application/json'},
+    body: {redirect_uris: ['http://127.0.0.1.evil/callback'], grant_types: ['authorization_code', 'refresh_token']}}, invalid);
+  assert.equal(invalid.statusCode, 400);
 });
 test('complete explicit consent flow, hashed storage and bound MCP identity', async () => {
   const f = fixture(), p = await pending(f);
