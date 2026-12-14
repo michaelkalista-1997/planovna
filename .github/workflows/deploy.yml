@@ -43,7 +43,7 @@ jobs:
 
       # Stejná chyba, na které spadlo první nasazení: Vercel neumí require() ESM balíčku.
       - name: Serverový kód se načte i bez require(esm)
-        run: node --no-experimental-require-module --input-type=module -e "await import('./api/plans.js'); await import('./api/mcp.js'); await import('./api/oauth.js'); await import('./api/drafts.js'); await import('./middleware.js')"
+        run: node --no-experimental-require-module --input-type=module -e "await import('./api/plans.js'); await import('./api/join.js'); await import('./api/activate.js'); await import('./api/mcp.js'); await import('./api/oauth.js'); await import('./api/drafts.js'); await import('./middleware.js')"
 
       - name: Přihlášení k Vercelu přes OIDC
         uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
@@ -71,6 +71,9 @@ jobs:
           check /api/catalog 200 'Accept: application/json'
           check / 200 'Accept: text/html'
           check /login.html 200 'Accept: text/html'
+          check /join.html 200 'Accept: text/html'
+          check /api/join 401 'Accept: application/json'
+          check /api/activate 401 'Accept: application/json'
           check /api/drafts 401 'Accept: application/json'
           check /api/teachers 401 'Accept: application/json'
           node --input-type=module <<'JS'

@@ -5,7 +5,8 @@ const message = form.querySelector(".login-error");
 const note = form.querySelector(".login-note");
 const submit = form.querySelector("[type=submit]");
 const reset = form.querySelector("#reset");
-if(new URLSearchParams(location.search).get("invitation")==="1") form.querySelector(".lead").textContent="Vítejte v Plánovně. Přihlaste se školním e-mailem a nově nastaveným heslem. Při prvním přístupu případně potvrďte ověření školní adresy.";
+const invitation = new URLSearchParams(location.search).get("invitation");
+if(invitation==="1"||invitation==="join") form.querySelector(".lead").textContent="Vítejte v Plánovně. Přihlaste se školním e-mailem a nově nastaveným heslem. Při prvním přístupu případně potvrďte ověření školní adresy.";
 
 const messages = {
   "auth/invalid-credential": "Nesprávný e-mail nebo heslo.",
@@ -50,13 +51,25 @@ onAuthStateChanged(auth, async user => {
       throw new Error("verify-email");
     }
     writeSessionCookie(await user.getIdToken(true));
+    try {
+      const response=await fetch('/api/activate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin'});
+      if(!response.ok&&invitation==='join')throw new Error('activate');
+      if(response.ok){
+        const status=await response.json();
+        if(status.active===false&&invitation==='join'){
+          clearSessionCookie();form.hidden=false;submit.disabled=false;
+          note.textContent='Účet je založený. Správce vám přidělí učitelský přístup po přiřazení školní adresy v evidenci.';
+          return;
+        }
+      }
+    } catch (error) {if(invitation==='join')throw error;}
     if (bouncing()) throw new Error("server odmítá přihlášení");
     location.replace(destination());
   } catch (error) {
     clearSessionCookie();
     form.hidden = false;
     submit.disabled = false;
-    message.textContent = error.message === "school-email" ? "Použijte školní adresu @ssps.cz." : error.message === "verify-email" ? "Ověřte školní e-mail pomocí zaslané zprávy a potom se znovu přihlaste." : error.code ? explain(error) : "Server přihlášení nepřijal. Zkuste to za chvíli znovu nebo kontaktujte správce Plánovny.";
+    message.textContent = error.message === "school-email" ? "Použijte školní adresu @ssps.cz." : error.message === "verify-email" ? "Ověřte školní e-mail pomocí zaslané zprávy a potom se znovu přihlaste." : error.message === 'activate' ? 'Účet se teď nepodařilo aktivovat. Zkuste to za chvíli znovu.' : error.code ? explain(error) : "Server přihlášení nepřijal. Zkuste to za chvíli znovu nebo kontaktujte správce Plánovny.";
   }
 });
 

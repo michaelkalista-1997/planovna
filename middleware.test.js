@@ -12,7 +12,7 @@ const call = (path, headers = {}) => middleware(new Request(origin + path, {head
 const passed = response => response.headers.get("x-middleware-next") === "1";
 
 test("přihlašovací stránka a její soubory jsou dostupné bez přihlášení", async () => {
-  for (const path of ["/login.html", "/auth/login.js", "/auth/config.js", "/style.css", "/school.css"]) {
+  for (const path of ["/login.html", "/join.html", "/auth/join.js", "/auth/login.js", "/auth/config.js", "/style.css", "/school.css"]) {
     assert.ok(passed(await call(path)), path);
   }
 });
@@ -38,11 +38,15 @@ test("veřejný web a zveřejněné plány jsou dostupné bez přihlášení", a
   for(const path of ['/', '/index.html', '/plans.json', '/app.js', '/access.js', '/subject-icons.js', '/ui.css', '/ui.js','/api/plans','/api/catalog'])assert.ok(passed(await call(path)),path);
 });
 test("správa a návrhy zůstávají chráněné",async()=>{
- for(const path of ['/api/drafts','/api/teachers','/middleware.js','/package.json'])assert.equal((await call(path,{accept:'application/json'})).status,401,path);
+ for(const path of ['/api/drafts','/api/teachers','/api/activate','/middleware.js','/package.json'])assert.equal((await call(path,{accept:'application/json'})).status,401,path);
  const response=await call('/api/teachers?test=1',{accept:'text/html'});
  assert.equal(response.status,302);assert.equal(response.headers.get('location'),origin+'/login.html?next=%2Fapi%2Fteachers%3Ftest%3D1');
  const write=await middleware(new Request(origin+'/api/plans',{method:'PUT',headers:{accept:'application/json'}}));
  assert.equal(write.status,401);
+});
+test('sdílený registrační odkaz povoluje jen veřejný POST formulář',async()=>{
+ assert.ok(passed(await middleware(new Request(origin+'/api/join',{method:'POST'}))));
+ assert.equal((await call('/api/join',{accept:'application/json'})).status,401);
 });
 
 test("nesmyslný nebo cizí token neprojde", async () => {

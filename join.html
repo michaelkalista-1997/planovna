@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Přístup pro učitele · Plánovna</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/school.css"><link rel="stylesheet" href="/ui.css">
+<style>
+.join {max-width:34rem;margin:clamp(1rem,6vh,5rem) auto}.join h1{font-size:clamp(1.7rem,5vw,2.2rem);letter-spacing:-.04em;margin:0 0 .6rem}.join .lead{color:var(--muted);margin:0 0 1.5rem}.join .actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1rem}.join .error{color:#ffd2aa}.join .note{color:var(--accent)}.join .error:empty,.join .note:empty{display:none}.mast .product{border-left:0;padding-left:0}
+</style></head>
+<body class="directory visitor"><div class="mast"><div class="mast-inner"><a class="product" href="/">Plánovna</a></div></div>
+<main><section id="view"><form class="panel join" id="join" method="post">
+ <h1>Přístup pro učitele</h1><p class="lead">Zadejte svůj školní e-mail. Přijde vám odkaz pro nastavení hesla; potom e-mail ověříte a přihlásíte se. Pokud je adresa v evidenci učitelů, vaše předměty se propojí automaticky. V opačném případě vám přístup přidělí správce.</p>
+ <label>Školní e-mail<input type="email" name="email" autocomplete="email" placeholder="jmeno@ssps.cz" maxlength="254" required></label>
+ <p role="alert" class="error"></p><p role="status" class="note"></p>
+ <div class="actions"><button type="submit">Poslat odkaz</button><a href="/login.html">Už mám účet</a></div>
+ </form><noscript><section class="panel"><p>Pro dokončení účtu je potřeba zapnutý JavaScript.</p></section></noscript></section></main>
+<footer class="site-footer"><div class="site-footer-inner"><div class="footer-credit"><p>Web je pro SSPŠ bezplatně provozován <a href="https://www.czechitacademy.cz/" target="_blank" rel="noopener noreferrer">Českou IT Akademií z.s.</a></p><p>Správce webu <a href="mailto:michael.kalista@czechitacademy.cz">michael.kalista@czechitacademy.cz</a></p></div></div></footer>
+<script type="module" src="/auth/join.js"></script></body></html>

@@ -9,7 +9,7 @@ import {firebaseConfig, keyPath, loginPath, sessionCookie} from "./auth/config.j
 const keys = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 const issuer = "https://securetoken.google.com/" + firebaseConfig.projectId;
 
-const publicFiles=new Set(['/', '/index.html', '/plans.json', '/style.css', '/school.css', '/ui.css', '/ui.js', '/favicon.ico',
+const publicFiles=new Set(['/', '/index.html', '/join.html', '/plans.json', '/style.css', '/school.css', '/ui.css', '/ui.js', '/favicon.ico',
   '/access.js','/app.js','/subject-icons.js','/competencies.js','/course-catalog.js','/custom.js','/export.js',
   '/fflate.js','/haxagon.js','/plans.js','/skill-data.js','/source.js','/template.js','/terminal.js','/timeline.js']);
 const open = path => path === loginPath || path === '/login' || path.startsWith('/auth/') ||
@@ -65,6 +65,7 @@ export default async function middleware(request) {
   }
   // These endpoints enforce their own OAuth/bearer authentication in the function.
   if (["/api/mcp","/api/oauth"].includes(url.pathname)) return next({headers:{...headers,"Cache-Control":"no-store"}});
+  if (url.pathname === '/api/join' && request.method === 'POST') return next({headers:{...headers,"Cache-Control":"no-store"}});
   if (url.pathname === keyPath) return keyModule();
   if (url.pathname === "/login") return Response.redirect(new URL(loginPath + url.search, url), 308);
   if ((["GET","HEAD"].includes(request.method) && open(url.pathname)) ||

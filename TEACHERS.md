@@ -4,6 +4,10 @@ Správce otevře **Správce → Učitelé a předměty**. Přístup k evidenci i
 
 ## Běžná práce
 
+Správce může učitelům hromadně rozeslat jediný odkaz **https://planovna.vercel.app/join.html**. Formulář přijímá pouze `@ssps.cz` a pošle na zadanou školní adresu odkaz pro nastavení hesla. Po ověření e-mailu se při prvním přihlášení účet propojí s existujícím kontaktem, pokud má správce v evidenci přesně stejnou adresu. Není-li adresa v evidenci, účet čeká bez oprávnění k úpravám, dokud správce e-mail nepřiřadí ke kontaktu učitele. Při shodě jména se nic automaticky nespojuje. Učitel nemůže převzít cizí předmět pouhým zadáním adresy do formuláře. Odkaz není tajný; rozhoduje přístup ke školní schránce a záznam v evidenci spravovaný školou.
+
+Formulář má serverový limit 30 žádostí za hodinu a nejvýše jeden pokus na adresu za 10 minut. Odpověď neprozrazuje, zda účet už existuje. Přímé otevření `/api/join` metodou GET je zakázané. Při výpadku Firestore nebo doručování Firebase formulář oznámí chybu; nevyvolá přímý přístup k plánům.
+
 1. V části **Učitelé** vyhledejte člověka a rozbalte **Upravit kontakt**. Doplňte potvrzený e-mail `@ssps.cz` a uložte jej. Adresy se neodvozují ze jmen.
 2. Tlačítkem **Poslat pozvánku** vytvoříte nebo připojíte osobní účet a odešlete e-mail Firebase s odkazem pro nastavení hesla. Heslo si nastaví příjemce; správce jej nezná. Stávající heslo se nepřepisuje. U již existujícího účtu jde o odkaz pro obnovu hesla.
 3. Učitel se přihlásí e-mailem a novým heslem. Pokud Firebase zatím nemá školní adresu ověřenou, přihlašovací stránka vyžádá její ověření e-mailem. Veřejná registrace a další přihlašovací metody zůstávají vypnuté.
