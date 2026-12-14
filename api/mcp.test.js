@@ -59,12 +59,12 @@ function fixture(overrides = {}) {
 }
 const toolData = response => response.body.result.structuredContent;
 
-test('discovery exposes exactly six tools, closed schemas, and no approval or publishing tools', async () => {
+test('discovery exposes seven tools, closed schemas, and no approval or publishing tools', async () => {
   const f = fixture();
   const response = await f.request();
   assert.equal(response.code, 200);
   const tools = response.body.result.tools;
-  assert.deepEqual(tools.map(t => t.name), ['list_my_plans', 'read_plan', 'list_drafts', 'read_draft', 'save_draft', 'read_reference']);
+  assert.deepEqual(tools.map(t => t.name), ['list_my_plans', 'read_plan', 'list_drafts', 'read_draft', 'save_draft', 'read_reference', 'read_haxagon_courses']);
   for (const tool of tools) {
     assert.equal(tool.inputSchema.additionalProperties, false);
     assert.equal(tool.annotations.readOnlyHint, tool.name !== 'save_draft');
@@ -180,7 +180,8 @@ test('closed schemas reject metadata, coercions, malformed IDs and incomplete pl
     ['read_plan', {program:'kb', id:0}], ['read_plan', {program:'it', id:9}],
     ['read_plan', {program:'it', id:'0'}], ['read_plan', {program:'it', id:customId + '-suffix'}],
     ['read_draft', {id:'../secret'}], ['list_my_plans', {uid:'bob'}],
-    ['list_drafts', {ownerUids:['bob']}], ['read_reference', {url:'https://evil.example'}]
+    ['list_drafts', {ownerUids:['bob']}], ['read_reference', {url:'https://evil.example'}],
+    ['read_haxagon_courses', {url:'https://evil.example'}], ['read_haxagon_courses', {courseId:'../secret'}]
   ]) assert.equal((await f.request('tools/call', {name, arguments:args})).body.error.code, -32602);
   for (const args of [null, [], 'arguments']) {
     assert.equal((await f.request('tools/call', {name:'list_my_plans', arguments:args})).body.error.code, -32602);
@@ -201,6 +202,24 @@ test('references load real repository curricula, skills, courses and seed plans 
   const gym = toolData(await f.request('tools/call', {name:'read_reference', arguments:{program:'gym'}}));
   assert.equal(gym.skills.vocational[0][0], 'Networking');
   assert.deepEqual(gym.curricula, []);
+});
+
+test('HAXAGON tool provides reviewed course topics and links, searchable without external fetch or plan access', async () => {
+  const f = fixture({work:() => assert.fail('course reference must not read teacher records')});
+  const all = toolData(await f.request('tools/call', {name:'read_haxagon_courses', arguments:{}}));
+  assert.equal(all.courses.length, 28);
+  assert.equal(all.checkedAt, '2026-12-14');
+  assert.match(all.source, /HAXAGON/);
+  const id = '67cc866160f4f563cca807cb';
+  const one = toolData(await f.request('tools/call', {name:'read_haxagon_courses', arguments:{courseId:id}}));
+  assert.deepEqual(one.courses.map(course => course.id), [id]);
+  assert.equal(one.courses[0].name, 'Programování');
+  assert.equal(one.courses[0].url, 'https://haxagon.xyz/course/' + id);
+  assert.ok(one.courses[0].topics.includes('základy Pythonu'));
+  assert.ok(one.courses[0].recommendedUse.some(use => use.subjectCode === 'PVA I'));
+  const searched = toolData(await f.request('tools/call', {name:'read_haxagon_courses', arguments:{query:'docker'}}));
+  assert.deepEqual(searched.courses.map(course => course.name), ['Docker']);
+  assert.equal(f.calls.some(call => call[0] === 'work' || call[0] === 'save'), false);
 });
 
 test('stateless initialize negotiates both supported versions and ping needs no session', async () => {

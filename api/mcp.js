@@ -12,6 +12,8 @@ const revision = {type:'integer', minimum:0, maximum:Number.MAX_SAFE_INTEGER};
 const program = {type:'string', enum:['it', 'kb', 'gym']};
 const planId = {anyOf:[{type:'integer', minimum:0, maximum:8}, {type:'string', pattern:'^u[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'}]};
 const draftId = {type:'string', minLength:1, maxLength:128, pattern:'^[A-Za-z0-9_-]+$'};
+const courseId = {type:'string', pattern:'^[0-9a-f]{24}$'};
+const search = {type:'string', minLength:1, maxLength:100};
 const row = obj({
   title:text, activity:text, skill:text,
   hours:{type:'integer', minimum:1, maximum:999},
@@ -36,7 +38,8 @@ const tools = [
   ['read_draft', 'Read one of the authenticated teacher’s drafts.', obj({id:draftId}, ['id'])],
   ['save_draft', 'Save a draft for review. Does not approve or publish a plan. Omit plan.id and use baseRevision 0 for a new plan.',
     obj({id:draftId, revision:{...revision, minimum:1}, program, plan, baseRevision:revision}, ['program', 'plan', 'baseRevision'])],
-  ['read_reference', 'Read trusted repository curricula, skills, courses and seed plans. No external URLs are loaded.', obj({program})]
+  ['read_reference', 'Read trusted repository curricula, skills, courses and seed plans. No external URLs are loaded.', obj({program})],
+  ['read_haxagon_courses', 'Search a reviewed HAXAGON course outline snapshot: course names, topic areas, source links and existing IT topic recommendations. Use it when drafting topics; confirm current content in HAXAGON.', obj({courseId, query:search})]
 ].map(([name, description, inputSchema]) => ({name, description, inputSchema,
   annotations:{readOnlyHint:name !== 'save_draft', destructiveHint:false, openWorldHint:false}
 }));
@@ -83,18 +86,26 @@ let referencePromise;
 async function referenceData() {
   if (!referencePromise) referencePromise = (async () => {
     // These are fixed, trusted application scripts, never user-supplied code or paths.
-    const files = ['source.js', 'skill-data.js', 'course-catalog.js', 'plans.js'];
+    const files = ['source.js', 'skill-data.js', 'course-catalog.js', 'plans.js', 'haxagon.js'];
     const sources = await Promise.all([
       readFile(new URL('../source.js', import.meta.url), 'utf8'),
       readFile(new URL('../skill-data.js', import.meta.url), 'utf8'),
       readFile(new URL('../course-catalog.js', import.meta.url), 'utf8'),
-      readFile(new URL('../plans.js', import.meta.url), 'utf8')
+      readFile(new URL('../plans.js', import.meta.url), 'utf8'),
+      readFile(new URL('../haxagon.js', import.meta.url), 'utf8')
     ]);
     const context = createContext(Object.create(null), {codeGeneration:{strings:false, wasm:false}});
     for (let i = 0; i < files.length; i++) runInContext(sources[i], context, {filename:files[i], timeout:1000});
-    return JSON.parse(runInContext('JSON.stringify({curricula:curriculum,skills:{programs:skillSources,key:keySkills},courses:courseNames,plans:seed})', context, {timeout:1000}));
+    return JSON.parse(runInContext('JSON.stringify({curricula:curriculum,skills:{programs:skillSources,key:keySkills},courses:courseNames,plans:seed,recommendations:haxagonIT})', context, {timeout:1000}));
   })().catch(error => { referencePromise = undefined; throw error; });
   return referencePromise;
+}
+
+let haxagonPromise;
+async function haxagonData() {
+  if (!haxagonPromise) haxagonPromise = readFile(new URL('../haxagon-topics.json', import.meta.url), 'utf8')
+    .then(JSON.parse).catch(error => { haxagonPromise = undefined; throw error; });
+  return haxagonPromise;
 }
 
 async function dependencies() {
@@ -127,9 +138,22 @@ function projectDraft(record) {
 }
 
 async function callTool(name, args, deps, db, user, origin) {
+  if (name === 'read_haxagon_courses') {
+    const [reference, outline] = await Promise.all([referenceData(), haxagonData()]);
+    const courses = Object.entries(reference.courses).map(([id, name]) => ({
+      id, name, url:`https://haxagon.xyz/course/${id}`,
+      topics:outline.topics[id] || [],
+      recommendedUse:Object.entries(reference.recommendations).flatMap(([subjectCode, entries]) =>
+        entries.filter(([, course]) => course === id).map(([topicNumber, , note]) => ({subjectCode, topicNumber, note})))
+    })).filter(course => (!args.courseId || course.id === args.courseId) &&
+      (!args.query || [course.name, ...course.topics, ...course.recommendedUse.map(item => item.note)]
+        .some(value => value.toLocaleLowerCase('cs').includes(args.query.toLocaleLowerCase('cs')))));
+    return {checkedAt:outline.checkedAt, source:outline.source,
+      recommendationsSource:'Vazby na témata původních IT plánů jsou doporučení Plánovny, nikoli součást osnov HAXAGONu.', courses};
+  }
   if (name === 'read_reference') {
     const data = await referenceData();
-    if (!args.program) return data;
+    if (!args.program) return {curricula:data.curricula, skills:data.skills, courses:data.courses, plans:data.plans};
     return {curricula:args.program === 'it' ? data.curricula : [],
       skills:{vocational:data.skills.programs[args.program], key:data.skills.key},
       courses:data.courses, plans:args.program === 'it' ? data.plans : []};
