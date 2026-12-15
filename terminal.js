@@ -3,7 +3,7 @@ function drawTerminal(canvas) {
   if (!ctx) return;
   canvas.width=252;
   canvas.height=195;
-  const palette={edge:"#8fc495",top:"#8ba68c",front:"#546e59",side:"#344f3d",vent:"#182e22",screen:"#091b12",phosphor:"#bbff8b"};
+  const palette={edge:"#d7c36e",top:"#b4a779",front:"#736844",side:"#48402a",vent:"#292418",screen:"#181607",phosphor:"#ffe24a"};
   const project=([across,depth,height])=>[
     Math.round(54+across+depth*.64),Math.round(148+across*.16-depth*.43-height)
   ];
@@ -34,14 +34,14 @@ function drawTerminal(canvas) {
   for(let height=47;height<101;height+=3) panel(18,height,75,.6,"#183223");
   face([[27,0,87],[37,0,82],[27,0,76],[27,0,79],[32,0,82],[27,0,84]],palette.phosphor);
   panel(40,76,11,2,palette.phosphor);
-  for(const [index,width] of [41,25,48].entries()) panel(26,69-index*6,width,1.3,"#50895c");
+  for(const [index,width] of [41,25,48].entries()) panel(26,69-index*6,width,1.3,"#9c8740");
   panel(13,33,12,2,palette.side);
   panel(93,32,4,3,palette.phosphor);
   for(let depth=8;depth<47;depth+=4) {
     face([[112,depth,47],[112,depth+1.5,47],[112,depth+1.5,96],[112,depth,96]],palette.vent);
   }
   box(-13,-49,0,113,34,5,palette);
-  const keyColors={top:"#77987c",front:"#294331",side:palette.side};
+  const keyColors={top:"#b2a065",front:"#514528",side:palette.side};
   for(let row=0;row<3;row++){
     for(let col=0;col<13;col++) box(-9+col*8,-37+row*7,5,6,5,2,keyColors);
   }

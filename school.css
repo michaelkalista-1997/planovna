@@ -6,7 +6,7 @@
   --border:#343e46;
   --ink:#f1f5ef;
   --muted:#a9b5b6;
-  --accent:#bcf889;
+  --accent:#ffe24a;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   color:var(--ink);
   background:var(--bg);
@@ -52,7 +52,7 @@ header a:hover,.back:hover {text-decoration:underline}
 .programs h2 {margin:0;font-size:clamp(23px,2.1vw,32px);letter-spacing:-.04em}
 .programs h2::before,.catalog h2::before {content:"//";font:500 .78em var(--mono);color:var(--accent);margin-right:.45em}
 .program-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.it {--tone:#bcf889;--tint:#1d2b20}
+.it {--tone:#ffe24a;--tint:#1d2b20}
 .kb {--tone:#b6b0ff;--tint:#252437}
 .gym {--tone:#f7ce89;--tint:#312a20}
 .program-card,.empty-program {border:1px solid var(--border);background:var(--surface);border-radius:8px;position:relative;overflow:hidden}
@@ -82,7 +82,7 @@ input::placeholder,textarea::placeholder {color:#97a3a6}
 label {color:#c6d1cf}
 label input,label textarea,label select {margin-top:5px;font-weight:400}
 button,.new-plan,.return-link {display:inline-block;border:1px solid transparent;border-radius:4px;padding:10px 15px;font:600 14px/1.45 var(--mono);background:var(--accent);color:#111b0c}
-button:hover,.new-plan:hover,.return-link:hover {background:#d6ffb5;color:#111b0c}
+button:hover,.new-plan:hover,.return-link:hover {background:#fff099;color:#191703}
 button[hidden] {display:none}
 button:disabled {opacity:.55}
 :where(button,a,input,textarea,select,summary):focus-visible {outline:2px solid var(--accent)!important;outline-offset:3px}
