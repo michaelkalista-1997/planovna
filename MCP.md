@@ -18,6 +18,8 @@ Učitel může přes MCP číst a navrhovat změny jen u vlastních předmětů.
 
 Požádejte AI například o návrh druhého pololetí vašeho předmětu při zachování hodin nebo o založení nového tematického plánu. AI načte povolený plán, jeho revizi a podle potřeby ŠVP, katalog kompetencí a tematické oblasti kurzů HAXAGONu. Uložený návrh vrátí odkaz do přehledu Návrhy AI.
 
+Původní očíslované IT karty (například IT v praxi I a II) lze přes návrh přepracovat i na jiný počet témat. AI musí nejprve načíst aktuální kartu nástrojem `read_plan`, ponechat její `id`, `custom: false` a aktuální `baseRevision` a u každého navrženého tématu uvést `term: 0` pro první nebo `term: 1` pro druhé pololetí. Schválení pak aktualizuje stejnou kartu. Není třeba zakládat duplicitní předmět ani mazat vzorovou kartu. Již vytvořené duplicitní návrhy může garant v přehledu Návrhy zahodit.
+
 Učitel nebo správce v Plánovně uvidí změny údajů, témat, činností, hodin, kompetencí a kurzů. Návrh může před schválením upravit. Tlačítko Schválit a zveřejnit provede transakční zápis do platných plánů. MCP nemá schvalovací nástroj ani přístup k přímému ukládání plánů. Schválení vyžaduje Firebase relaci webu a kontrolu původu požadavku. Připojovací MCP token k tomu nestačí.
 
 Při změně výchozího plánu server schválení odmítne a vyžádá nový návrh podle aktuální revize. Stejně odmítne schválení po odebrání přístupu učitele. Při schválení se uchová předchozí verze a autor i schvalující v kolekci plan_history. Návrh lze také zahodit.

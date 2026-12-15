@@ -36,7 +36,7 @@ const tools = [
   ['read_plan', 'Read an assigned plan and its current revision.', obj({program, id:planId}, ['program', 'id'])],
   ['list_drafts', 'List only drafts visible to the authenticated teacher.', obj({program})],
   ['read_draft', 'Read one of the authenticated teacher’s drafts.', obj({id:draftId}, ['id'])],
-  ['save_draft', 'Save a draft for review. Does not approve or publish a plan. Omit plan.id and use baseRevision 0 for a new plan.',
+  ['save_draft', 'Save a draft for review. Does not approve or publish a plan. Omit plan.id and use baseRevision 0 for a new plan. For an existing numbered IT card, keep its ID and use term 0/1 on every row to change the number of topics.',
     obj({id:draftId, revision:{...revision, minimum:1}, program, plan, baseRevision:revision}, ['program', 'plan', 'baseRevision'])],
   ['read_reference', 'Read trusted repository curricula, skills, courses and seed plans. No external URLs are loaded.', obj({program})],
   ['read_haxagon_courses', 'Search a reviewed HAXAGON course outline snapshot: course names, topic areas, source links and existing IT topic recommendations. Use it when drafting topics; confirm current content in HAXAGON.', obj({courseId, query:search})]
@@ -78,8 +78,10 @@ function validArguments(tool, args) {
     if (args.baseRevision !== 0 || p.custom !== true) return false;
   } else if (p.custom === true) {
     if (typeof p.id !== 'string') return false;
-  } else if (args.program !== 'it' || typeof p.id !== 'number' || p.rows.length !== 8) return false;
-  return p.custom !== true || p.rows.every(r => own(r, 'term'));
+  } else if (args.program !== 'it' || typeof p.id !== 'number') return false;
+  if (p.custom === true) return p.rows.every(r => own(r, 'term'));
+  const explicitTerms = p.rows.length > 0 && p.rows.every(r => own(r, 'term'));
+  return explicitTerms || (p.rows.length === 8 && p.rows.every(r => !own(r, 'term')));
 }
 
 let referencePromise;

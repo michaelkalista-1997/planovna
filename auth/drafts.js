@@ -32,7 +32,11 @@ function display(value) {
   return Array.isArray(value) ? value.join(', ') || '—' : String(value ?? '') || '—';
 }
 function rowsFor(plan, term) {
-  return (plan?.rows || []).filter((row, index) => plan.custom === true ? row.term === term : Math.floor(index / 4) === term);
+  return (plan?.rows || []).filter((row, index) => hasTermRows(plan) ? row.term === term : Math.floor(index / 4) === term);
+}
+function hasTermRows(plan) {
+  return plan?.custom === true || Array.isArray(plan?.rows) && plan.rows.length > 0 &&
+    plan.rows.every(row => row?.term === 0 || row?.term === 1);
 }
 function total(rows) {
   return `${rows.reduce((sum, row) => sum + (Number(row.hours) || 0), 0)} h prezenčně · ${rows.reduce((sum, row) => sum + (Number(row.study) || 0), 0)} h samostudia`;
@@ -138,7 +142,7 @@ function renderChanges(parent, current, proposed) {
     const before = rowsFor(current, term), after = rowsFor(proposed, term);
     definition(section, 'Aktuální součet', total(before));
     definition(section, 'Navržený součet', total(after));
-    for (const [oldRow, newRow] of alignRows(before, after, proposed.custom !== true)) {
+    for (const [oldRow, newRow] of alignRows(before, after, !hasTermRows(proposed))) {
       if (!oldRow || !newRow) {
         count++;
         const block = node('div', undefined, 'block');
@@ -204,7 +208,7 @@ export async function showDrafts(view) {
     const proposed = structuredClone(draft.plan);
     const current = draft.current?.plan ?? draft.current;
     if (!proposed || !Array.isArray(proposed.rows) || proposed.terms?.length !== 2 ||
-        (proposed.custom !== true && (draft.program !== 'it' || proposed.rows.length !== 8))) {
+        (proposed.custom !== true && (draft.program !== 'it' || proposed.rows.length !== 8 && !hasTermRows(proposed)))) {
       article.append(node('h2', 'Návrh nelze zobrazit'), node('p', 'Návrh nemá platnou strukturu plánu. Načtěte aktuální stav.', 'notice'));
       article.append(button('Načíst aktuální stav', () => load()));
       return;
@@ -294,7 +298,7 @@ export async function showDrafts(view) {
           const validator = field(block, label + (key === 'courseIds' ? ' (oddělená čárkou)' : ''), row, key, kind, key === 'hours' ? 1 : 0);
           validators.push(validator);
         }
-        if (proposed.custom === true && canReview) block.append(button('Odebrat téma', () => {
+        if (hasTermRows(proposed) && canReview) block.append(button('Odebrat téma', () => {
           if (busy || stale) return;
           proposed.rows.splice(proposed.rows.indexOf(row), 1);
           renderTopics(term); update();
@@ -308,7 +312,7 @@ export async function showDrafts(view) {
       validators.push(field(section, 'Zaměření pololetí', proposed.terms, term));
       semesters[term] = node('p', '', 'status'); section.append(semesters[term]);
       topics[term] = node('div'); section.append(topics[term]);
-      if (proposed.custom === true && canReview) section.append(button('Přidat téma', () => {
+      if (hasTermRows(proposed) && canReview) section.append(button('Přidat téma', () => {
         if (busy || stale) return;
         if (proposed.rows.length >= 300) { message.textContent = 'Plán může obsahovat nejvýše 300 témat.'; return; }
         const row = {term, title: '', activity: '', hours: 1, study: 0, skill: '', courseIds: []};
@@ -319,7 +323,7 @@ export async function showDrafts(view) {
       }));
       editor.append(section); renderTopics(term);
     }
-    if (proposed.custom !== true) editor.append(node('p', 'Pevný IT plán má osm témat: první čtyři patří do 1. pololetí, poslední čtyři do 2. pololetí.'));
+    if (!hasTermRows(proposed)) editor.append(node('p', 'Původní IT plán má osm témat: první čtyři patří do 1. pololetí, poslední čtyři do 2. pololetí.'));
     const message = node('p', '', 'status');
     message.setAttribute('role', 'status'); message.setAttribute('aria-live', 'polite');
     article.append(message);

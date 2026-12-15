@@ -135,6 +135,11 @@ test('saving uses plans:draft and the domain service, with encoded review URL an
   assert.equal((await f.request('tools/call', {name:'save_draft', arguments:{...existing, baseRevision:0}})).body.result.isError, undefined);
   const seed = {...plan(0), custom:false, rows:Array.from({length:8}, () => ({title:'Topic', activity:'', skill:'', hours:1, study:0}))};
   assert.equal((await f.request('tools/call', {name:'save_draft', arguments:{program:'it', plan:seed, baseRevision:2}})).body.result.isError, undefined);
+  const revisedSeed = {...seed, id:7, grade:3, rows:Array.from({length:18}, (_, index) =>
+    ({term:index<9?0:1, title:'Topic '+index, activity:'', skill:'', hours:4, study:0}))};
+  assert.equal((await f.request('tools/call', {name:'save_draft', arguments:{program:'it', plan:revisedSeed, baseRevision:3}})).body.result.isError, undefined);
+  const missingTerm = structuredClone(revisedSeed); delete missingTerm.rows[17].term;
+  assert.equal((await f.request('tools/call', {name:'save_draft', arguments:{program:'it', plan:missingTerm, baseRevision:3}})).body.error.code, -32602);
   assert.equal(f.calls.some(c => c[0] === 'work'), false);
 });
 

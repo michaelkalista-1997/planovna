@@ -22,7 +22,7 @@ function readPlan(program,original) {
     try { saved=JSON.parse(localStorage.getItem(storageKey(program,original.id))); }
     catch { saved=null; }
   }
-  if(!saved || saved.rows?.length!==original.rows.length) return structuredClone(original);
+  if(!saved || (saved.rows?.length!==original.rows.length && !explicitPlanTerms(saved))) return structuredClone(original);
   return structuredClone(saved);
 }
 let plans = [];
@@ -189,7 +189,7 @@ function route(){
     if (/^novy(?:-[1-4])?$/.test(section)) customEditor(null,Number(section.split('-')[1]) || 1);
     else if (!plans.length) emptyProgram(program);
     else if (selected && (!administrator || (firebasePlans && !sharedPlans.get(programId+"/"+selected.id)?.canEdit))) reader(selected);
-    else if (selected?.custom) customEditor(selected,selected.grade);
+    else if (selected && explicitPlanTerms(selected)) customEditor(selected,selected.grade);
     else if(selected) editor(selected);
     else overview();
     if(!selected && !section.startsWith("novy") && !grade) {

@@ -17,6 +17,23 @@ function memory(){
 }
 const topic=term=>({term,title:'Ověřitelná činnost',hours:2,study:0,activity:'Zkouška',skill:'[Učení]'});
 const plan=(name='Zkušební předmět')=>({custom:true,grade:2,name,code:'TEST',type:'work',summary:'',link:'',year:'2026/2027',date:'',approval:'',weekly:'2',terms:['První','Druhé'],rows:[topic(0),topic(1)]});
+test('garant nahradí obsah původní IT karty návrhem s osmnácti tématy, cizí učitel nesmí',async()=>{
+ const {db,data}=memory(),owner={uid:'a'},other={uid:'b'};
+ data.set('teachers/a',{active:true});data.set('teachers/b',{active:true});
+ const original={...plan('IT v praxi I'),custom:false,id:7,grade:3,rows:Array.from({length:8},(_,index)=>({title:'Původní '+index,hours:8,study:0,activity:'',skill:''}))};
+ const key='plans/it_7';data.set(key,{program:'it',plan:original,revision:4,ownerUids:['a']});
+ const replacement={...original,rows:Array.from({length:18},(_,index)=>({...topic(index<9?0:1),title:'Nové '+index,hours:index<17?4:0}))};
+ replacement.rows[17].hours=0;
+ await assert.rejects(saveDraft(db,other,{program:'it',plan:replacement,baseRevision:4}),error=>error.status===422);
+ replacement.rows[17].hours=1;
+ await assert.rejects(saveDraft(db,other,{program:'it',plan:replacement,baseRevision:4}),error=>error.status===403);
+ const draft=await saveDraft(db,owner,{program:'it',plan:replacement,baseRevision:4});
+ assert.equal(data.get(key).plan.rows.length,8);
+ await reviewDraft(db,owner,{...draft,action:'approve'});
+ assert.equal(data.get(key).plan.rows.length,18);
+ assert.equal(data.get(key).revision,5);
+ assert.equal(data.get(key).plan.rows.filter(row=>row.term===1).length,9);
+});
 for(const program of ['it','kb','gym'])test(program+' návrhy, vlastnictví, schválení a správce',async()=>{
  const {db,data}=memory(),a={uid:'a'},b={uid:'b'},admin={uid:'admin'};
  data.set('teachers/a',{active:true,directoryId:'t_a'});data.set('teacher_directory/t_a',{authUid:'a',active:true,name:'Učitel A'});data.set('teachers/b',{active:true});data.set('teachers/admin',{active:true,role:'admin'});

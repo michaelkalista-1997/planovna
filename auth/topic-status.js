@@ -2,11 +2,12 @@
 export function topicStatusForPlan(plan){
  const rows=Array.isArray(plan?.rows)?plan.rows:[];
  const named=row=>typeof row?.title==='string'&&Boolean(row.title.trim());
- const terms=[0,1].map(term=>plan?.custom?rows.filter(row=>row?.term===term):rows.slice(term*4,term*4+4));
+ const explicitTerms=plan?.custom||rows.length>0&&rows.every(row=>row?.term===0||row?.term===1);
+ const terms=[0,1].map(term=>explicitTerms?rows.filter(row=>row?.term===term):rows.slice(term*4,term*4+4));
  const counts=terms.map(term=>term.filter(named).length);
  const valid=row=>named(row)&&Number.isInteger(row.hours)&&row.hours>=1&&row.hours<=999;
  const complete=terms.every(term=>term.length>0&&term.every(valid))&&rows.every(valid)&&
-  (plan?.custom?rows.every(row=>row.term===0||row.term===1):rows.length===8);
+  (explicitTerms?rows.every(row=>row.term===0||row.term===1):rows.length===8);
  const key=complete?'complete':rows.some(named)?'partial':'empty';
  const label={complete:'Vyplněno',partial:'Částečně',empty:'Chybí'}[key];
  const description=!plan?'Předmět nemá dostupnou propojenou kartu plánu.':

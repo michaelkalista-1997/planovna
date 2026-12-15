@@ -16,3 +16,9 @@ test('original IT cards use the existing four-row semester split without custom 
  assert.equal(status({rows:rows.map((r,i)=>i===6?{...r,title:''}:r)}).key,'partial');
  assert.match(status({rows}).description,/1\. pololetí 4, 2\. pololetí 4/);
 });
+test('přepracovaná původní IT karta používá explicitní pololetí i při 18 tématech',()=>{
+ const rows=Array.from({length:18},(_,index)=>topic(index<9?0:1));
+ assert.equal(status({custom:false,rows}).key,'complete');
+ assert.match(status({custom:false,rows}).description,/1\. pololetí 9, 2\. pololetí 9/);
+ assert.equal(status({custom:false,rows:rows.map((row,index)=>index<9?{...row,term:0}:{...row,term:0})}).key,'partial');
+});

@@ -43,7 +43,7 @@ const haxagonIT = {
 };
 
 function defaultCourses(program, plan, index) {
-  if (program !== "it" || plan.custom) return [];
+  if (program !== "it" || plan.custom || plan.rows.length !== 8 || plan.rows.some(row=>row.term!==undefined)) return [];
   return (haxagonIT[codes[plan.id]] || []).filter(([topic]) => topic === index + 1);
 }
 
@@ -55,7 +55,7 @@ function haxagonCourses(program, plan) {
   return plan.rows.flatMap((row, index) => {
     const defaults = defaultCourses(program, plan, index);
     return topicCourseIds(program, plan, index).filter(id => Object.hasOwn(courseNames,id)).map(id => ({
-      id, row, topic:index + 1, term:plan.custom ? row.term : Math.floor(index / 4),
+      id, row, topic:index + 1, term:row.term===0||row.term===1 ? row.term : Math.floor(index / 4),
       name:courseNames[id], url:"https://haxagon.xyz/course/" + id,
       note:defaults.find(entry => entry[1] === id)?.[2] || ""
     }));
